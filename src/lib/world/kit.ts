@@ -6,6 +6,12 @@ import { plaster, rng, signTexture, wood, zigzag, type SignOptions } from './tex
 export type V3 = [number, number, number];
 export const time = { value: 0 }; // shared by everything that sways
 
+// Three's bump mapping normalises a zero vector on surfaces seen edge-on. That gives NaN, which bloom spreads over the whole screen.
+const bump = THREE.ShaderChunk.bumpmap_pars_fragment, fixed = bump.replace('normalize( abs( fDet ) * surf_norm - vGrad )', 'normalize( max( abs( fDet ), 1e-7 ) * surf_norm - vGrad )');
+if (fixed === bump && !bump.includes('1e-7')) console.warn('bump map fix did not apply');
+THREE.ShaderChunk.bumpmap_pars_fragment = fixed;
+if (!THREE.ShaderChunk.opaque_fragment.includes('// safe')) THREE.ShaderChunk.opaque_fragment += '\n// safe\ngl_FragColor.rgb = min( max( gl_FragColor.rgb, vec3( 0.0 ) ), vec3( 60.0 ) );\n';
+
 const TILE: Record<string, number> = { plaster: 0.22, wood: 0.55 };
 const cache = new Map<string, THREE.Material>();
 let family = 'sans-serif';
@@ -113,11 +119,16 @@ export class Kit {
     mesh.position.set(...p); mesh.rotation.set(...r); mesh.updateMatrix(); mesh.receiveShadow = true;
     const holder = new THREE.Group(); holder.applyMatrix4(this.m); holder.add(mesh); this.extras.push(holder);
   }
-  build(shadows = true) {
+  /** Give `section` (metres along the street) to split large builds, so whatever is out of view is skipped. */
+  build(shadows = true, section = 0) {
     const group = new THREE.Group();
-    for (const [key, list] of this.parts) {
-      const mesh = new THREE.Mesh(mergeGeometries(list)!, material(key));
-      mesh.castShadow = shadows && key !== 'glow'; mesh.receiveShadow = key !== 'glow'; group.add(mesh); list.forEach((g) => g.dispose());
+    for (const [key, all] of this.parts) {
+      const lists = new Map<string, THREE.BufferGeometry[]>();
+      for (const g of all) { let at = ''; if (section) { g.computeBoundingBox(); const c = g.boundingBox!.getCenter(new THREE.Vector3()); at = `${c.x < 0}${Math.floor(c.z / section)}`; } const l = lists.get(at); if (l) l.push(g); else lists.set(at, [g]); }
+      for (const list of lists.values()) {
+        const mesh = new THREE.Mesh(mergeGeometries(list)!, material(key));
+        mesh.castShadow = shadows && key !== 'glow'; mesh.receiveShadow = key !== 'glow'; group.add(mesh); list.forEach((g) => g.dispose());
+      }
     }
     this.extras.forEach((e) => group.add(e)); this.parts.clear(); return group;
   }

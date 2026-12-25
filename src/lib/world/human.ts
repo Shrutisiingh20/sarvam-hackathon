@@ -73,7 +73,7 @@ export class Human {
       if (L.hat === 'turban') { for (let i = 0; i < 6; i++) k.add('matte', new THREE.TorusGeometry(0.107 - i * 0.011, 0.034, 8, 26), i % 2 ? hc : '#' + new THREE.Color(hc).offsetHSL(0, 0, 0.04).getHexString(), { p: [0, 0.183 + i * 0.022, -0.012], r: [Math.PI / 2 + (i % 2 ? 0.2 : -0.14), (i % 2 ? 0.18 : -0.2), 0] }); k.ball('matte', 0.085, hc, [0, 0.265, -0.012], [1, 0.72, 1], 14); }
     });
     const mat = new THREE.MeshStandardMaterial({ color: L.skin, roughness: 0.85 });
-    for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.0205, 12, 8), mat); m.scale.set(1.1, 0.9, 0.62); m.position.set(s * 0.041, 0.122, 0.1025); head.add(m); this.lids.push(m); }
+    for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.0205, 12, 8), mat); m.scale.set(1.1, 0.9, 0.62); m.position.set(s * 0.041, 0.122, 0.1045); m.visible = false; head.add(m); this.lids.push(m); }
     this.mouth = new THREE.Mesh(new THREE.SphereGeometry(0.017, 12, 8), new THREE.MeshStandardMaterial({ color: '#4a1a18', roughness: 0.6 })); this.mouth.position.set(0, 0.04, 0.1055); this.mouth.scale.set(1, 0, 0.35); head.add(this.mouth);
     for (const [n, s] of [['L', 1], ['R', -1]] as const) {
       const arm = part('arm' + n, chest, [s * 0.19, 0.355, 0], (k) => k.lathe('matte', saree ? [[0, 0.05], [0.058, 0.02], [0.056, -0.12], [0.05, -0.13]] : [[0, 0.05], [0.061, 0.02], [0.057, -0.13], [0.056, -0.27], [0, -0.28]], saree ? L.accent : sleeve, [0, 0, 0], 1, 12));
@@ -110,7 +110,7 @@ export class Human {
       else { to(j.armL, Math.sin(p * 0.9) * 0.03, 0, 0.09); to(j.armR, Math.sin(p * 0.9 + 1) * 0.03, 0, -0.09); to(j.foreL, -0.16); to(j.foreR, -0.16); to(j.head, Math.sin(p * 0.7) * 0.03, Math.sin(p * 0.37) * 0.26); }
     }
     j.hips.position.y += (y - j.hips.position.y) * e;
-    const bl = p % 3.7 < 0.13 ? 1 : 0; this.lids.forEach((l) => { l.position.z = bl ? 0.1045 : 0.0905; });
+    const bl = p % 3.7 < 0.13 ? 1 : 0; this.lids.forEach((l) => { l.visible = !!bl; });
     this.mouth.scale.y = this.pose === 'talk' || this.speaking ? 0.25 + Math.abs(Math.sin(p * 9) * Math.sin(p * 5.3)) * 0.7 : 0;
   }
   private walk = 0;

@@ -80,7 +80,7 @@ export function buildStreet() {
   for (const z of [14, 1.2, -5.5, -14, -17.4]) { const m = wire(k, [-LANE, 4.7, z], [LANE, 4.7, z + 0.7], 0.55, 0.009); for (let i = 0; i < 4; i++) { const q = m(0.18 + i * 0.21); lantern(k, [q[0], q[1] - 0.55, q[2]], ['#ffb03d', '#ff8242', '#ffc457', '#6fcfae'][i], 1.15); } }
   for (const [x, z] of [[-9.8, -20.4], [6.9, -28.2]]) { k.cyl('wood', 0.09, 0.12, 7.2, C.woodDark, [x, 3.6, z], undefined, 8); k.box('wood', 1.5, 0.09, 0.09, C.woodDark, [x, 6.7, z]); k.box('metal', 0.3, 0.45, 0.24, '#6b7370', [x + 0.2, 5.4, z + 0.16]); }
   for (let i = 0; i < 4; i++) { const o = -0.6 + i * 0.4; wire(k, [-9.8 + o, 6.75, -20.4], [6.9 + o, 6.75, -28.2], 0.9 + i * 0.12); wire(k, [6.9 + o, 6.75, -28.2], [13.4, 6 + o * 0.3, -24 + o], 0.5); wire(k, [-9.8 + o, 6.75, -20.4], [-13.4, 5.6 + o * 0.4, -24], 0.4); }
-  g.add(k.build());
+  g.add(k.build(true, 16));
 
   const t = ground(), geo = new THREE.PlaneGeometry(90, 110, 90, 110), pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), wall = Math.max(0, Math.abs(x) - 4.4); pos.setZ(i, Math.min(0.05, wall * 0.04) * (0.5 + 0.5 * Math.sin(pos.getY(i) * 1.7 + x))); }
