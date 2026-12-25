@@ -79,24 +79,28 @@ export function loudness() {
   return Math.min(1, Math.sqrt(sum / wave.length) * 4);
 }
 
+// For short effects that shouldn't move anyone's mouth.
+export const soundContext = () => context;
+
 export function hush() { try { playing?.stop(); } catch { /* already stopped */ } }
 
-async function playBytes(bytes) {
+async function playBytes(bytes, rate = 1) {
   hush();
   const buffer = await context.decodeAudioData(bytes);
   await new Promise((done) => {
     playing = context.createBufferSource();
     playing.buffer = buffer;
+    playing.playbackRate.value = rate; // above 1 is squeakier
     playing.connect(meter);
     playing.onended = done;
     playing.start();
-    setTimeout(done, buffer.duration * 1000 + 500); // in case the phone pauses the sound
+    setTimeout(done, (buffer.duration / rate) * 1000 + 500); // in case the phone pauses the sound
   });
 }
 
-export async function playBase64(base64) {
+export async function playBase64(base64, rate) {
   if (!base64 || !context) return;
-  try { await playBytes(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)).buffer); } catch (error) { console.error(error); }
+  try { await playBytes(Uint8Array.from(atob(base64), (c) => c.charCodeAt(0)).buffer, rate); } catch (error) { console.error(error); }
 }
 
 export async function playFile(url) {

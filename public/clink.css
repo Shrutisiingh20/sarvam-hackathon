@@ -1,0 +1,77 @@
+:root {
+  --sky: #6fbdf2; --ink: #34140a; --clay: #d9683a; --clay-deep: #96401d;
+  --cream: #fff3dc; --cream-deep: #d9b989; --gold: #ffc233;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  display: flex; flex-direction: column; height: 100dvh; overflow: hidden;
+  background: var(--sky); color: var(--ink);
+  font: 500 17px/1.35 "Baloo 2", system-ui, sans-serif;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 14px 20px 0; }
+.total { font-size: clamp(44px, 12vw, 68px); font-weight: 800; line-height: 0.95; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.chip { border: 0; border-radius: 99px; background: var(--cream); padding: 9px 16px; min-height: 44px; font-weight: 700; }
+
+main { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; }
+canvas { flex: 1; min-height: 0; width: 100%; display: block; cursor: grab; touch-action: none; }
+canvas:active { cursor: grabbing; }
+.bubble {
+  position: relative; margin: 12px 20px 0; padding: 12px 20px; max-width: 430px; min-height: 52px;
+  background: var(--cream); border-radius: 24px; font-size: 20px; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance;
+}
+.bubble::after {
+  content: ""; position: absolute; left: 50%; bottom: -12px; width: 26px; height: 14px; margin-left: -13px;
+  background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.bubble.pop { animation: pop .32s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pop { from { transform: scale(.88); } }
+
+footer { width: 100%; max-width: 470px; margin: 0 auto; padding: 0 20px 14px; display: grid; gap: 12px; }
+.actions { display: flex; gap: 10px; }
+.actions .key { flex: 1; }
+.key {
+  border: 0; border-radius: 20px; min-height: 58px; padding: 10px 18px; font-weight: 800; font-size: 19px;
+  background: var(--cream); box-shadow: 0 6px 0 var(--cream-deep); transform: translateY(0); transition: transform .08s, box-shadow .08s;
+}
+.key.main { background: var(--gold); box-shadow: 0 6px 0 #c98509; }
+.key.small { min-height: 50px; border-radius: 16px; font-size: 17px; }
+.key:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 1px 0 var(--cream-deep); }
+.key.main:active:not(:disabled) { box-shadow: 0 1px 0 #c98509; }
+.key:disabled { opacity: .6; cursor: default; }
+.key.live { background: var(--clay-deep); color: #fff; box-shadow: 0 6px 0 var(--ink); }
+#type { display: flex; gap: 10px; }
+#words { flex: 1; min-width: 0; height: 50px; border: 0; border-radius: 16px; padding: 0 16px; background: #ffffffb8; }
+#words::placeholder { color: #34140a99; }
+.link { border: 0; background: none; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; justify-self: center; }
+.error { text-align: center; font-weight: 700; }
+.error:empty { display: none; }
+
+dialog {
+  border: 0; border-radius: 28px; padding: 24px; width: min(420px, calc(100vw - 32px)); max-height: 85dvh; margin: auto;
+  background: var(--cream); color: var(--ink);
+}
+dialog::backdrop { background: #0d376699; }
+dialog form { display: grid; gap: 14px; }
+h2 { font-size: 28px; font-weight: 800; line-height: 1.1; }
+.money { display: flex; align-items: center; gap: 8px; font-size: 36px; font-weight: 800; }
+.money input { width: 100%; min-width: 0; border: 0; border-radius: 16px; padding: 6px 14px; background: #fff; font-weight: 800; }
+ul { list-style: none; padding: 0; }
+.kinds { display: grid; gap: 10px; }
+.kinds li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; font-weight: 700; }
+.kinds i { grid-column: 1 / -1; height: 14px; border-radius: 7px; background: var(--clay); min-width: 14px; }
+.meals li { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-top: 2px solid #34140a1a; }
+.meals span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.meals small { display: block; font-size: 14px; }
+.meals .link { font-size: 15px; }
+.note { font-size: 15px; }
+
+@media (max-height: 640px) { .key { min-height: 48px; } .bubble { font-size: 17px; } footer { gap: 9px; } }
+@media (prefers-reduced-motion: reduce) { .bubble.pop { animation: none; } }

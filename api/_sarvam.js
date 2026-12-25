@@ -41,6 +41,12 @@ export async function chatJson(model, messages, { temperature = 0.6, max_tokens 
   throw new ApiError(502, 'That answer got garbled. Try again.');
 }
 
+// Chat that answers in plain words.
+export async function chatText(model, messages, { temperature = 0.8, max_tokens = 140 } = {}) {
+  const result = await call('/v2/chat/completions', { json: { model, messages, temperature, max_tokens } });
+  return (result.choices?.[0]?.message?.content ?? '').trim().replace(/^["“]|["”]$/g, '');
+}
+
 // Returns an MP3 as base64.
 export async function speak(text, speaker, { pace = 1, temperature = 0.8 } = {}) {
   const result = await call('/text-to-speech', {
@@ -74,16 +80,29 @@ const LABEL = {
   },
 };
 
-export async function startLabel(blob) {
+async function extract(blob, schema, instructions) {
   const form = new FormData();
-  form.append('file', blob, 'label.jpg');
-  form.append('schema', JSON.stringify(LABEL));
+  form.append('file', blob, 'photo.jpg');
+  form.append('schema', JSON.stringify(schema));
   form.append('language', 'en-IN');
   form.append('output_format', 'json');
   form.append('auto_orient', 'true');
-  form.append('instructions', 'This is a photo of a food packet. Only return values printed on it. Use the per 100 g or per 100 ml column. Leave a field empty if it is not printed.');
+  form.append('instructions', instructions);
   return (await call('/doc-ai/v1/job/extract', { form })).job_id;
 }
+
+export const startLabel = (blob) => extract(blob, LABEL, 'This is a photo of a food packet. Only return values printed on it. Use the per 100 g or per 100 ml column. Leave a field empty if it is not printed.');
+
+const BILL = {
+  type: 'object',
+  properties: {
+    shop: { type: 'string', description: 'Name of the shop, restaurant or company that issued the bill' },
+    total: { type: 'number', description: 'The final amount to pay in rupees, after tax and discounts' },
+    bought: { type: 'string', description: 'The items bought, separated by commas, as printed' },
+  },
+};
+
+export const startBill = (blob) => extract(blob, BILL, 'This is a photo of a bill or receipt. Only return values printed on it. The total is the final amount paid, not the subtotal, tax, cash given or change. Leave a field empty if it is not printed.');
 
 export async function readLabel(jobId) {
   const { status } = await call(`/doc-ai/v1/job/${jobId}/status`);
@@ -91,4 +110,9 @@ export async function readLabel(jobId) {
   if (status !== 'completed' && status !== 'partially_completed') return { status: 'reading' };
   const { result } = await call(`/doc-ai/v1/job/${jobId}/results`);
   return { status: 'done', label: result };
+}
+
+// Sarvam Prism: picks between fixed options, so there is no text to parse.
+export async function decide(state, questions) {
+  return (await call('/v2/systemone', { json: { model: 'sarvam-prism', state, questions } })).answers;
 }

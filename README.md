@@ -1,3 +1,26 @@
+# Clink
+
+A clay piggy bank who eats your spending and reviews how it tastes. Built for the Sarvam Year-End Hackathon.
+
+- **Tell him** what you spent, in any language Saaras supports, or type it.
+- **Feed him a bill** and he reads the shop and total.
+- **Set a weekly limit.** He starts to crack at 75% of it.
+- **Ask him** what you've spent this week.
+
+| Sarvam product | What it does for Clink | Code |
+|---|---|---|
+| Saaras v4 | Hears you | `api/listen.js` |
+| Document AI | Reads the bill | `api/bill.js` |
+| Sarvam 105B | Pulls out amounts, writes his reviews | `api/feed.js`, `api/_clink.js` |
+| Sarvam Prism | Tells spending from questions, sorts it by kind | `api/feed.js` |
+| Bulbul v4 Flash | His voice | `api/_clink.js` |
+
+If a review contains a number that isn't in your spending, it's dropped for a plain line. Meals are saved in your browser only.
+
+Run it as below, then open http://localhost:8000/clink.html
+
+---
+
 # Sticker calendar + Food Fight
 
 A fitness habit app for the Sarvam Year-End Hackathon (Hit the Gym track).
