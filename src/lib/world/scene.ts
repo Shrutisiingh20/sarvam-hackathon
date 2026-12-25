@@ -4,6 +4,7 @@ import { Kit } from './kit';
 import { LANE } from './layout';
 import { bananaPlant, bench, bicycle, bougainvillea, bunting, C, carpetRoll, crate, hangingCloth, heap, jug, lantern, matka, palm, planter, sack, scooter, stool, tree, tuft, wire } from './props';
 import { chaiCart, chaiSeating, kapdeShop, sabziStall } from './shopBuilders';
+import { bell, cow, rooftop } from './rooftop';
 import { ground, rng } from './textures';
 
 const L = Math.PI / 2, R = -Math.PI / 2;
@@ -17,9 +18,9 @@ const left: [number, BuildingSpec][] = [
 const right: [number, BuildingSpec][] = [
   [21, { w: 9, h: 7.4, color: '#c98c86', ground: 'door', upper: ['jharokha', 'window'], parapet: 'merlon', vine: true }],
   [11.8, { w: 8.8, h: 6.5, color: '#e3b46f', ground: 'shop', goods: 'cloth', upper: ['window', 'window'], sign: ['फूल और माला'], signColors: ['#9b3052', '#fbe6b4'], zig: '#e0614a' }],
-  [2.6, { w: 9, h: 8.1, color: '#d28a5e', ground: 'shutter', upper: ['jharokha', 'balcony'], sign: ['मिठाई'], signColors: ['#1f6660', '#fbe6b4'], awning: [C.teal, C.cream], vertical: ['ल', 'स्सी'] }],
-  [-8.4, { w: 11.8, h: 7, color: '#e2b87f', ground: 'plain', upper: ['jharokha', 'window', 'window'], parapet: 'flat' }],
-  [-17.7, { w: 6.6, h: 7.9, color: '#7fa79a', trim: '#f0dfb8', ground: 'door', upper: ['window', 'window'], parapet: 'merlon', vine: true }],
+  [2.6, { w: 9, h: 8.1, color: '#d28a5e', ground: 'shop', goods: 'sweets', upper: ['jharokha', 'balcony'], sign: ['मिठाई'], signColors: ['#1f6660', '#fbe6b4'], awning: [C.teal, C.cream], vertical: ['ल', 'स्सी'] }],
+  [-8.4, { w: 11.8, h: 7, color: '#e2b87f', ground: 'plain', upper: ['jharokha', 'window', 'window'], parapet: 'flat', terrace: true }],
+  [-17.7, { w: 6.6, h: 7.9, color: '#7fa79a', trim: '#f0dfb8', ground: 'stairs', upper: ['window', 'window'], parapet: 'merlon', sign: ['छत  Rooftop'], signColors: ['#ffc233', '#33211a'] }],
 ];
 
 export function buildStreet() {
@@ -43,7 +44,7 @@ export function buildStreet() {
   // Skyline: plain towers and domes that give depth above the rooftops
   const r = rng(5), tones = ['#d9a772', '#c98f70', '#e5c08c', '#bf8068', '#cfae8a'];
   for (let i = 0; i < 34; i++) {
-    const side = i % 2 ? 1 : -1, z = 30 - i * 2.5, h = 7.5 + r() * 5, x = side * (15.5 + r() * 9 + (z < -17 ? 7 : 0)), w = 4 + r() * 4;
+    const side = i % 2 ? 1 : -1, z = 30 - i * 2.5, h = 7.5 + r() * 5, far = 15.5 + r() * 9 + (z < -17 ? 7 : 0), w = 4 + r() * 4, x = side * (side > 0 && z > -20 && z < 2 ? Math.max(far, 15.4 + w / 2) : far); // keeps the terrace clear
     k.box('plaster', w, h, w, tones[i % 5], [x, h / 2, z], undefined, 0.06); k.box('plaster', w + 0.3, 0.25, w + 0.3, C.cream, [x, h, z], undefined, 0.05);
     for (let j = 0; j < 3; j++) k.box('matte', 0.05, 1.1, 0.65, '#5c3a2b', [x - side * (w / 2 + 0.01), h - 1.4, z - w / 3 + (j * w) / 3], undefined, 0);
     if (i % 4 === 0) chhatri(k, [x, h, z], 1.1);
@@ -57,10 +58,12 @@ export function buildStreet() {
   k.at([-3.3, 0, 4], L, () => chaiCart(k)); k.at([-4.75, 0, -0.2], L, () => chaiSeating(k), 0.9);
   k.at([4.3, 0, -9], R, () => sabziStall(k)); k.at([0, 0, -34], 0, () => kapdeShop(k));
 
+  rooftop(k); cow(k, [-10.5, 0, -30], 0.35); bell(k, [-7.6, 0, -21]);
+
   // Greenery
   palm(k, [-7.6, 0, -35.4], 9, 1.1); palm(k, [8.6, 0, -36], 8.2, -0.9); palm(k, [-7.4, 5.4, 8.4], 4.4, 1.9); palm(k, [11.8, 0, -18.6], 8, -1.6);
   tree(k, [9.5, 0, -24], 1.12); bananaPlant(k, [-11.8, 0, -36], 1.2); bananaPlant(k, [-4.9, 0, 18], 0.62);
-  for (const [x, z, t] of [[-4.95, 8.6, 'flower'], [-4.95, -9.4, 'bush'], [4.95, 16.9 + 1.3, 'bush'], [5, 6.7, 'flower'], [4.9, -14, 'bush'], [-4.8, -17.4, 'flower'], [4.8, -17.4, 'bush'], [-12.6, -26.9, 'bush'], [12.6, -27.4, 'flower'], [-6.1, -33.4, 'tulsi']] as [number, number, 'bush'][]) planter(k, [x, 0, z], 1.15 + r() * 0.35, t);
+  for (const [x, z, t] of [[-4.95, 8.6, 'flower'], [-4.95, -9.4, 'bush'], [4.95, 16.9 + 1.3, 'bush'], [5, 6.7, 'flower'], [4.9, -14, 'bush'], [-4.8, -17.4, 'flower'], [4.9, -19.5, 'bush'], [-12.6, -26.9, 'bush'], [12.6, -27.4, 'flower'], [-6.1, -33.4, 'tulsi']] as [number, number, 'bush'][]) planter(k, [x, 0, z], 1.15 + r() * 0.35, t);
   for (let i = 0; i < 70; i++) { const s = r() > 0.5 ? 1 : -1; tuft(k, [s * (5.1 + r() * 0.35), 0, 25 - r() * 45], 0.12 + r() * 0.14, r() > 0.5 ? '#8d9a45' : '#6f8a3e', 7); }
   bougainvillea(k, [-3.9, 6.1, -2.0], 2, 1.3); bougainvillea(k, [3.6, 6.2, 16.7], 2.6, 1.6);
 

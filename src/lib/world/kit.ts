@@ -44,7 +44,14 @@ export function material(key: string): THREE.Material {
   cache.set(key, m); return m;
 }
 
-type Opt = { p?: V3; r?: V3; s?: V3 | number; sway?: (x: number, y: number, z: number) => number; uv?: boolean };
+// Three works out every rounded box from scratch. The street has thousands, so this stretches one ready-made box instead.
+const block = new RoundedBoxGeometry(4, 4, 4, 1, 1), blockN = block.attributes.normal.array as Float32Array, blockS = (block.attributes.position.array as Float32Array).map((v, i) => Math.sign(v - blockN[i])), blockUv = block.attributes.uv.array as Float32Array;
+function roundedBox(w: number, h: number, d: number, r: number) {
+  const half = [w / 2 - r, h / 2 - r, d / 2 - r], pos = new Float32Array(blockN.length); for (let i = 0; i < pos.length; i++) pos[i] = blockS[i] * half[i % 3] + blockN[i] * r;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(blockN.slice(), 3)); g.setAttribute('uv', new THREE.BufferAttribute(blockUv.slice(), 2)); return g;
+}
+
+type Opt = { own?: boolean;  p?: V3; r?: V3; s?: V3 | number; sway?: (x: number, y: number, z: number) => number; uv?: boolean };
 
 /** Collects many small shapes and merges them by material, so a detailed street stays cheap to draw. */
 export class Kit {
@@ -61,7 +68,7 @@ export class Kit {
     fn(); this.m = this.stack.pop()!;
   }
   add(key: string, geo: THREE.BufferGeometry, color: string, o: Opt = {}) {
-    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    const g = geo.index ? geo.toNonIndexed() : o.own ? geo : geo.clone();
     for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n);
     g.morphAttributes = {};
     const pos0 = g.attributes.position, n = pos0.count, sw = new Float32Array(n);
@@ -92,7 +99,7 @@ export class Kit {
   }
   box(key: string, w: number, h: number, d: number, color: string, p: V3, r?: V3, bevel?: number) {
     const rad = bevel ?? Math.min(0.03, w / 4, h / 4, d / 4);
-    this.add(key, rad > 0.004 ? new RoundedBoxGeometry(w, h, d, 1, rad) : new THREE.BoxGeometry(w, h, d), color, { p, r });
+    this.add(key, rad > 0.004 ? roundedBox(w, h, d, Math.min(rad, w / 2, h / 2, d / 2)) : new THREE.BoxGeometry(w, h, d), color, { p, r, own: true });
   }
   cyl(key: string, rt: number, rb: number, h: number, color: string, p: V3, r?: V3, seg = 14) { this.add(key, new THREE.CylinderGeometry(rt, rb, h, seg), color, { p, r }); }
   ball(key: string, rad: number, color: string, p: V3, s?: V3, detail = 12) { this.add(key, new THREE.SphereGeometry(rad, detail, Math.ceil(detail * 0.75)), color, { p, s }); }
