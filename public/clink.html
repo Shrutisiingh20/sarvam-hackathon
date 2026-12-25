@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#6fbdf2">
+  <title>Clink, the piggy bank who eats bills</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="clink.css">
+</head>
+<body>
+  <canvas id="pig" role="img" aria-label="Clink, a painted clay piggy bank"></canvas>
+  <ul id="spill" class="spill" hidden></ul>
+  <header>
+    <div>
+      <p id="total" class="total">₹0</p>
+      <p id="when">eaten this week</p>
+    </div>
+    <button id="limit" class="chip"></button>
+  </header>
+
+  <main>
+    <div class="speech"><p id="bubble" class="bubble" aria-live="polite"></p></div>
+    <div id="frame"></div>
+  </main>
+
+  <footer>
+    <p id="error" class="error" role="alert"></p>
+    <div id="feeding" class="panel">
+    <div class="actions">
+      <button id="talk" class="key main" type="button">Tell him</button>
+      <button id="bill" class="key" type="button">Feed a bill</button>
+      <input id="file" type="file" accept="image/*" hidden>
+    </div>
+    <form id="type">
+      <input id="words" type="text" maxlength="300" autocomplete="off" placeholder="Coffee, 180" aria-label="What did you spend?">
+      <button class="key small" type="submit">Feed</button>
+    </form>
+    <div class="links">
+      <button id="belly" class="link" type="button">Look in his belly</button>
+      <button id="smash" class="link" type="button">Smash him</button>
+    </div>
+    </div>
+    <div id="smashing" class="panel" hidden>
+      <button id="hit" class="key main" type="button"></button>
+      <button id="spare" class="link" type="button">Let him live</button>
+    </div>
+  </footer>
+
+  <dialog id="limit-box" aria-labelledby="limit-name">
+    <form method="dialog">
+      <h2 id="limit-name">Weekly limit</h2>
+      <p>Go over it and he cracks.</p>
+      <label class="money">₹<input id="limit-value" type="number" inputmode="numeric" min="1" max="9999999" step="1" required aria-label="Weekly limit in rupees"></label>
+      <button class="key main" value="save">Save</button>
+      <button class="link" value="cancel" formnovalidate>Cancel</button>
+    </form>
+  </dialog>
+
+  <dialog id="belly-box" aria-labelledby="belly-name">
+    <form method="dialog">
+      <h2 id="belly-name" tabindex="-1" autofocus>This week’s meals</h2>
+      <ul id="kinds" class="kinds"></ul>
+      <ul id="meals" class="meals"></ul>
+      <p class="note">Meals stay on this device. What you tell or show him goes to Sarvam to be read.</p>
+      <button class="key main" value="close">Close</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="clink.js"></script>
+</body>
+</html>
