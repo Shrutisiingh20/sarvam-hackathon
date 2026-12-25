@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@theme { --font-body: var(--font-mukta), system-ui, sans-serif; --font-title: var(--font-display), system-ui, sans-serif; --color-cream: #fff3da; --color-ink: #33211a; --color-rust: #a8321f; --color-mustard: #eeb23a; --color-teal: #1f7a72; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #d9945c; font-family: var(--font-body); color: var(--color-ink); overscroll-behavior: none; }
+button { cursor: pointer; } :focus-visible { outline: 3px solid #eeb23a; outline-offset: 2px; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } } .rise { animation: rise .35s ease-out; }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } }
