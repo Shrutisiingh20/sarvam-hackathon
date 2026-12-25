@@ -58,10 +58,25 @@ export function micButton(button, onText, onError) {
 }
 
 /* Sound: one audio context, woken by a tap so phones allow it. */
-let context, playing;
+let context, playing, meter, wave;
 export function wakeSound() {
-  context ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (!context) {
+    context = new (window.AudioContext || window.webkitAudioContext)();
+    meter = context.createAnalyser();
+    meter.fftSize = 512;
+    meter.connect(context.destination);
+    wave = new Uint8Array(meter.fftSize);
+  }
   if (context.state !== 'running') context.resume().catch(() => {});
+}
+
+// How loud the sound is right now, 0 to 1. The owl's beak follows it.
+export function loudness() {
+  if (!meter) return 0;
+  meter.getByteTimeDomainData(wave);
+  let sum = 0;
+  for (const value of wave) sum += ((value - 128) / 128) ** 2;
+  return Math.min(1, Math.sqrt(sum / wave.length) * 4);
 }
 
 export function hush() { try { playing?.stop(); } catch { /* already stopped */ } }
@@ -72,7 +87,7 @@ async function playBytes(bytes) {
   await new Promise((done) => {
     playing = context.createBufferSource();
     playing.buffer = buffer;
-    playing.connect(context.destination);
+    playing.connect(meter);
     playing.onended = done;
     playing.start();
     setTimeout(done, buffer.duration * 1000 + 500); // in case the phone pauses the sound
