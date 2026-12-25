@@ -1,0 +1,10 @@
+{
+  "name": "sarvam-hackathon",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "node --env-file=.env dev.js",
+    "voices": "node --env-file=.env scripts/ringmaster.js"
+  }
+}
