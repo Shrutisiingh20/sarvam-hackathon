@@ -30,6 +30,15 @@ function lump(rx, ry, rz, uneven = 0.012, detail = 64) {
   return geometry;
 }
 
+// An ear: a ball that narrows to a soft tip.
+function leaf(rx, ry, rz) {
+  const geometry = lump(rx, ry, rz, 0, 32);
+  const at = geometry.attributes.position;
+  for (let i = 0; i < at.count; i++) at.setX(i, at.getX(i) * (1 - 0.55 * max(0, at.getY(i) / ry)));
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 const sheet = (width, height) => {
   const canvas = Object.assign(document.createElement('canvas'), { width, height });
   return [canvas, canvas.getContext('2d')];
@@ -114,11 +123,11 @@ function makeSkin() {
     p.fillStyle = blush;
     p.fillRect(x - 95, y - 95, 190, 190);
   });
-  flower(...onSkin(0, 0.79), 34);
+  flower(...onSkin(0, 0.79), 44);
   // His blanket: painted on the back and sides, clear of the face.
   for (let i = 0; i < 64; i++) {
     const u = i / 64;
-    if (abs(u - 0.5) < 0.2) continue;
+    if (abs(u - 0.5) < 0.155) continue;
     const x = u * W;
     dot(x, 262, 10, CREAM);
     dot(x, 742, 10, CREAM);
@@ -129,7 +138,7 @@ function makeSkin() {
     p.strokeStyle = GOLD;
     p.beginPath(); p.moveTo(x - 14, 292); p.lineTo(x, 320); p.lineTo(x + 14, 292); p.stroke();
   }
-  for (const u of [0.05, 0.16, 0.26, 0.74, 0.84, 0.95]) flower(u * W, 500, 62);
+  for (const u of [0.05, 0.165, 0.28, 0.72, 0.835, 0.95]) flower(u * W, 500, 62);
 
   const cracks = makeCracks();
   const material = new THREE.MeshStandardMaterial({
@@ -176,12 +185,12 @@ export function createPig(canvas, { mouthLevel = () => 0, onBite = () => {} } = 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 60);
 
-  scene.add(new THREE.HemisphereLight('#ffffff', '#5a8fc0', 1.7));
-  const sun = new THREE.DirectionalLight('#fff2d8', 3.1);
+  scene.add(new THREE.HemisphereLight('#ffffff', '#8fb2cf', 2.1));
+  const sun = new THREE.DirectionalLight('#fff2d8', 2.8);
   sun.position.set(-3.2, 5.5, 4.6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -222,15 +231,15 @@ export function createPig(canvas, { mouthLevel = () => 0, onBite = () => {} } = 
   const shell = solid(body, lump(RX, RY, RZ, 0.006, 128), skin.material);
 
   // The coin slot
-  const slot = group(body, 0, RY + 0.005, 0.02);
+  const slot = group(body, 0, RY - 0.012, 0.02);
   solid(slot, new THREE.CapsuleGeometry(0.085, 0.5, 8, 16).rotateZ(PI / 2).scale(1, 0.4, 1), dark);
   solid(slot, new THREE.CapsuleGeometry(0.036, 0.46, 6, 12).rotateZ(PI / 2).scale(1, 0.5, 1), hole, 0, 0.026, 0);
 
   const ears = [-1, 1].map((s) => {
     const ear = group(body, s * 0.66, 0.72, 0.3);
-    solid(ear, new THREE.ConeGeometry(0.27, 0.52, 28).scale(1, 1, 0.42), clay, 0, 0.2, 0);
-    solid(ear, new THREE.ConeGeometry(0.16, 0.33, 24).scale(1, 1, 0.3), dark, 0, 0.17, 0.075);
-    ear.rotation.set(0.3, s * 0.25, -s * 0.5);
+    solid(ear, leaf(0.27, 0.36, 0.11), clay, 0, 0.2, 0);
+    solid(ear, leaf(0.16, 0.24, 0.05), dark, 0, 0.17, 0.085);
+    ear.rotation.set(0.42, s * 0.25, -s * 0.5);
     return { s, ear };
   });
 
@@ -245,8 +254,8 @@ export function createPig(canvas, { mouthLevel = () => 0, onBite = () => {} } = 
     const ball = group(socket);
     solid(ball, new THREE.SphereGeometry(0.23, 32, 24), white);
     const pupil = solid(ball, new THREE.SphereGeometry(0.234, 32, 16, 0, PI * 2, 0, 0.62).rotateX(PI / 2), black);
-    solid(ball, new THREE.SphereGeometry(0.036, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffffff' }), -0.06, 0.08, 0.215).castShadow = false;
-    const lid = solid(socket, new THREE.SphereGeometry(0.252, 32, 16, 0, PI * 2, 0, PI / 2), new THREE.MeshStandardMaterial({ color: '#b9522b', roughness: 0.84, side: THREE.DoubleSide }));
+    solid(ball, new THREE.SphereGeometry(0.03, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffffff' }), -0.06, 0.08, 0.2).castShadow = false;
+    const lid = solid(socket, new THREE.SphereGeometry(0.262, 32, 16, 0, PI * 2, 0, PI / 2), new THREE.MeshStandardMaterial({ color: '#b9522b', roughness: 0.84, side: THREE.DoubleSide }));
     const brow = solid(body, new THREE.CapsuleGeometry(0.055, 0.25, 8, 12).rotateZ(PI / 2), dark, s * 0.44, 0.71, 0.73);
     brow.rotation.y = s * 0.4;
     return { s, ball, pupil, lid, brow };
@@ -256,7 +265,9 @@ export function createPig(canvas, { mouthLevel = () => 0, onBite = () => {} } = 
   mouth.rotation.x = 0.48;
   const gap = solid(mouth, lump(0.31, 1, 0.1, 0, 32), matte('#4a1016', 1));
   const tongue = solid(mouth, lump(0.17, 1, 0.07, 0, 24), matte('#f2787a', 0.5), 0, -0.05, 0.05);
-  gap.castShadow = tongue.castShadow = false;
+  const smile = solid(mouth, new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(
+    new THREE.Vector3(-0.36, 0.1, -0.02), new THREE.Vector3(0, -0.1, 0.14), new THREE.Vector3(0.36, 0.1, -0.02)), 30, 0.024, 10), hole);
+  gap.castShadow = tongue.castShadow = smile.castShadow = false;
 
   [[-0.56, 0.42], [0.56, 0.42], [-0.56, -0.46], [0.56, -0.46]].forEach(([x, z]) => {
     solid(root, new THREE.CylinderGeometry(0.23, 0.26, 0.62, 28), clay, x, 0.31, z);
@@ -277,13 +288,13 @@ export function createPig(canvas, { mouthLevel = () => 0, onBite = () => {} } = 
   const coinPale = new THREE.MeshStandardMaterial({ color: '#ffdb7a', roughness: 0.3, metalness: 0.25 });
   let food = [];
 
-  function toss(object, delay, last) {
+  function toss(object, delay, last, spin = (Math.random() - 0.5) * 9) {
     object.visible = false;
     scene.add(object);
     return new Promise((done) => {
       food.push({
         object, last, done, age: -delay, from: new THREE.Vector3((Math.random() - 0.5) * 1.6, -2.9, 3.2),
-        spin: (Math.random() - 0.5) * 9, size: object.scale.x,
+        spin, size: object.scale.x,
       });
     });
   }
@@ -291,8 +302,8 @@ export function createPig(canvas, { mouthLevel = () => 0, onBite = () => {} } = 
   /* ---------- Moving ---------- */
 
   const FACES = { // lid: higher is sleepier; brow: slant
-    idle: { lid: -0.75, brow: 0.05 }, happy: { lid: -1.2, brow: 0.22 }, worried: { lid: -1.3, brow: 0.5 },
-    smug: { lid: -0.2, brow: -0.18 }, listen: { lid: -1.45, brow: 0.3 },
+    idle: { lid: -1, brow: 0.1, smile: 1 }, happy: { lid: -1.2, brow: 0.22, smile: 1.4 }, worried: { lid: -1.3, brow: 0.5, smile: -0.8 },
+    smug: { lid: -0.35, brow: -0.18, smile: 1.2 },
   };
   let face = FACES.idle;
   let time = 0, lids = face.lid, slant = face.brow, gape = 0, hungry = false, chewing = false, nextBlink = 2, blinkAt = -9;
@@ -335,7 +346,8 @@ export function createPig(canvas, { mouthLevel = () => 0, onBite = () => {} } = 
     const squash = THREE.MathUtils.clamp(bounce, -0.25, 0.25) + sin(time * 2.1) * 0.008 * idle + chew * 0.022;
     root.scale.set(1 + squash * 0.55, 1 - squash, 1 + squash * 0.55);
 
-    if (!held) { goalTurn = near(goalTurn, 0, 2.2, dt); goalTilt = near(goalTilt, 0, 3, dt); }
+    if (!held) { goalTurn = near(goalTurn, calm ? 0.2 : sin(time * 0.4) * 0.34, 2.2, dt); // sways, to show off his paint
+      goalTilt = near(goalTilt, 0, 3, dt); }
     turn = near(turn, goalTurn, 14, dt);
     tilt = near(tilt, goalTilt, 14, dt);
     root.rotation.set(tilt * 0.35, turn + look.x * 0.12, sin(time * 1.3) * 0.012 * idle + chew * 0.012);
@@ -359,6 +371,10 @@ export function createPig(canvas, { mouthLevel = () => 0, onBite = () => {} } = 
     gap.position.y = -gape * 0.08;
     tongue.scale.y = 0.004 + gape * 0.09;
     tongue.position.y = -0.02 - gape * 0.16;
+    const shut = gape < 0.1;
+    smile.visible = shut;
+    gap.visible = tongue.visible = !shut;
+    smile.scale.y = near(smile.scale.y, face.smile, 8, dt);
     snout.position.y = 0.03 + gape * 0.05 + chew * 0.02;
     snout.rotation.z = chew * 0.06;
     ears.forEach(({ s, ear }) => { ear.rotation.z = -s * (0.5 + sin(time * 1.7 + s) * 0.03 * idle - THREE.MathUtils.clamp(bounceSpeed * 0.05, -0.3, 0.3)); });
@@ -375,8 +391,8 @@ export function createPig(canvas, { mouthLevel = () => 0, onBite = () => {} } = 
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const half = Math.tan((camera.fov * PI) / 360);
-    const away = max(1.62 / half, 1.6 / (half * camera.aspect)) + 1.2;
-    camera.position.set(0, 0.75 + away * 0.07, away);
+    const away = max(1.55 / half, 1.42 / (half * camera.aspect)) + 1;
+    camera.position.set(0, away * 0.24, away * 0.97);
     camera.lookAt(0, 0.02, 0);
     camera.updateProjectionMatrix();
   }).observe(canvas);
@@ -418,7 +434,7 @@ export function createPig(canvas, { mouthLevel = () => 0, onBite = () => {} } = 
       shape.computeVertexNormals();
       const paper = new THREE.Group();
       const page = solid(paper, shape, new THREE.MeshStandardMaterial({ map, roughness: 0.9, side: THREE.DoubleSide }));
-      await toss(paper, 0, true);
+      await toss(paper, 0, true, 0.6); // barely turns, so you can see it's your bill
       shape.dispose(); map.dispose(); page.material.dispose();
     },
   };

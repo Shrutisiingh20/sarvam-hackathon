@@ -37,7 +37,7 @@ async function understand(said) {
     ], { temperature: 0, max_tokens: 300 }),
   ]);
   const meals = (Array.isArray(parsed.meals) ? parsed.meals : []).slice(0, 8)
-    .map((m) => ({ what: text(m.what, 40), amount: rupees(m.amount) })).filter((m) => m.what);
+    .map((m) => ({ what: text(m.what, 40).replace(/^./, (c) => c.toUpperCase()), amount: rupees(m.amount) })).filter((m) => m.what);
   return { intent: intent.choice, meals };
 }
 
@@ -73,7 +73,7 @@ export const POST = guarded(0.6, async (request) => {
     }
     meals = heard.meals;
     if (meals.some((m) => !m.amount)) {
-      const line = `How much did you pay for the ${meals.find((m) => !m.amount).what}?`;
+      const line = `How much did you pay for the ${meals.find((m) => !m.amount).what.toLowerCase()}?`;
       return { kind: 'ask', line, audio: await voice(line) };
     }
   }
@@ -86,7 +86,7 @@ export const POST = guarded(0.6, async (request) => {
       const past = week.eaten[m.category] ?? { times: 0, total: 0 };
       return {
         what: m.what, rupees: m.amount, treat: m.treat, kind: m.category,
-        this_kind_this_week: { times: past.times + same.length, rupees: sum([past.total, ...same.map((s) => s.amount)]) },
+        this_kind_all_week_including_now: { times: past.times + same.length, rupees: sum([past.total, ...same.map((s) => s.amount)]) },
       };
     }),
     rupees_just_now: sum(meals.map((m) => m.amount)),

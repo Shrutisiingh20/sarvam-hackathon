@@ -20,7 +20,7 @@
   </header>
 
   <main>
-    <p id="bubble" class="bubble" aria-live="polite"></p>
+    <div class="speech"><p id="bubble" class="bubble" aria-live="polite"></p></div>
     <canvas id="pig" role="img" aria-label="Clink, a painted clay piggy bank"></canvas>
   </main>
 
@@ -50,10 +50,10 @@
 
   <dialog id="belly-box" aria-labelledby="belly-name">
     <form method="dialog">
-      <h2 id="belly-name">This week’s meals</h2>
+      <h2 id="belly-name" tabindex="-1" autofocus>This week’s meals</h2>
       <ul id="kinds" class="kinds"></ul>
       <ul id="meals" class="meals"></ul>
-      <p class="note">Meals stay on this device. Bills and recordings go to Sarvam to be read.</p>
+      <p class="note">Meals stay on this device. What you tell or show him goes to Sarvam to be read.</p>
       <button class="key main" value="close">Close</button>
     </form>
   </dialog>

@@ -24,9 +24,10 @@ main { flex: 1; min-height: 0; position: relative; display: flex; flex-direction
 canvas { flex: 1; min-height: 0; width: 100%; display: block; cursor: grab; touch-action: none; }
 canvas:active { cursor: grabbing; }
 .bubble {
-  position: relative; margin: 12px 20px 0; padding: 12px 20px; max-width: 430px; min-height: 52px;
+  position: relative; padding: 12px 20px; max-width: 430px; min-height: 52px;
   background: var(--cream); border-radius: 24px; font-size: 20px; font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance;
 }
+.speech { min-height: 118px; padding: 10px 20px 0; display: flex; align-items: flex-end; } /* room for three lines, so he stays put */
 .bubble::after {
   content: ""; position: absolute; left: 50%; bottom: -12px; width: 26px; height: 14px; margin-left: -13px;
   background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%);
@@ -60,6 +61,7 @@ dialog {
 }
 dialog::backdrop { background: #0d376699; }
 dialog form { display: grid; gap: 14px; }
+h2:focus { outline: none; }
 h2 { font-size: 28px; font-weight: 800; line-height: 1.1; }
 .money { display: flex; align-items: center; gap: 8px; font-size: 36px; font-weight: 800; }
 .money input { width: 100%; min-width: 0; border: 0; border-radius: 16px; padding: 6px 14px; background: #fff; font-weight: 800; }
@@ -73,5 +75,5 @@ ul { list-style: none; padding: 0; }
 .meals .link { font-size: 15px; }
 .note { font-size: 15px; }
 
-@media (max-height: 640px) { .key { min-height: 48px; } .bubble { font-size: 17px; } footer { gap: 9px; } }
+@media (max-height: 640px) { .key { min-height: 48px; } .bubble { font-size: 17px; } .speech { min-height: 88px; } footer { gap: 9px; } }
 @media (prefers-reduced-motion: reduce) { .bubble.pop { animation: none; } }
