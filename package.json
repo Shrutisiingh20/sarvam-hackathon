@@ -1,10 +1,36 @@
 {
-  "name": "sarvam-hackathon",
+  "name": "bol-bazaar",
   "private": true,
-  "type": "module",
-  "engines": { "node": ">=20" },
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "dev": "node --env-file=.env dev.js",
-    "voices": "node --env-file=.env scripts/ringmaster.js"
+    "dev": "next dev -p 3400",
+    "build": "next build",
+    "start": "next start -p 3400",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "5.9"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "gsap": "^3.15.1",
+    "next": "^16.5.3",
+    "postprocessing": "^6.39.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.1"
   }
 }
