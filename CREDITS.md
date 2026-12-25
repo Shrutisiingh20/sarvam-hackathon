@@ -1,6 +1,6 @@
 # Credits
 
-**AI:** [Sarvam AI](https://www.sarvam.ai): Saaras, Sarvam 105B, Bulbul and Mayura.
+**AI:** [Sarvam AI](https://www.sarvam.ai): Saaras, Sarvam 105B, Prism, Bulbul and Mayura.
 
 **Fonts** (SIL Open Font License, served through `next/font`): Baloo 2 and Mukta, both by Ek Type.
 

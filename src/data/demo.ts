@@ -18,5 +18,5 @@ export function demoTurn(said: string, learning: Lang, comfortable: Lang, turnsS
   const steps = SCRIPT[learning]; if (!steps) return null;
   const tea = said.match(TEA), s = steps[turnsSoFar ? 1 : 0]; if (!turnsSoFar && !tea) return null;
   return { spoken_response: s.say, romanised: s.roman, translation: comfortable === 'hi-IN' ? s.hi : s.en, pronunciation_help: { phrase: s.phrase, romanised: s.phraseRoman }, correction: '', conversation_status: turnsSoFar ? 'finished' : 'ongoing',
-    mission_progress: { intents: tea && !turnsSoFar ? ['order'] : ['customise'], item: 'plain_chai', colour: '', quote: tea?.[0] ?? '', used_learning_language: false, agreed_price: null }, vocabulary: s.words.map(([word, romanised, meaning]) => ({ word, romanised, meaning })) };
+    mission_progress: { intents: tea && !turnsSoFar ? ['order'] : ['customise'], item: 'plain_chai', colour: '', quote: tea?.[0] ?? '', used_learning_language: false, agreed_price: null, judged: {} }, vocabulary: s.words.map(([word, romanised, meaning]) => ({ word, romanised, meaning })) };
 }
