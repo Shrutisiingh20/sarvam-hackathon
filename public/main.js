@@ -2,6 +2,7 @@ import { $ } from './app.js';
 import './goals.js';
 import './map.js';
 import './poster.js';
+import './home-owl.js';
 import { leaveRing } from './fight.js';
 
 const tabs = document.querySelectorAll('[data-view]');

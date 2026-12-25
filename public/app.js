@@ -344,6 +344,7 @@ async function stickIt(activity, at, checked) {
   await fly(done.canvas, from, ratio, entry);
   stickers.push(entry);
   render();
+  document.dispatchEvent(new Event('sticker-landed'));
 }
 
 async function fly(image, from, ratio, entry) {
@@ -377,6 +378,7 @@ async function fly(image, from, ratio, entry) {
     ctx.scale(ratio * dpr, ratio * dpr);
     drawPeel(ctx, image, fold * 0.45);
     canvas.style.transform = `translate(${x}px, ${y}px) rotate(${tilt(entry.id) * go}deg) scale(${scale}) translate(-50%, -50%)`;
+    document.dispatchEvent(new CustomEvent('sticker-flying', { detail: { x, y } }));
   });
   navigator.vibrate?.(20);
   canvas.remove();
