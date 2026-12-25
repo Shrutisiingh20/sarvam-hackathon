@@ -7,16 +7,16 @@ export type ShopId = 'chai' | 'sabzi' | 'kapde';
 /** Per-frame values. Kept outside React so moving around never re-renders the page. */
 export const live = { x: 0, z: 19.5, heading: Math.PI, yaw: 0, pitch: 0.2, zoom: 4.6, keys: {} as Record<string, boolean>, stick: { x: 0, y: 0 } };
 
-type Game = { ready: boolean; failed: boolean; near: ShopId | null; talking: ShopId | null; keeperSpeaking: boolean; voice: string; quality: 'high' | 'low'; rooftop: boolean; stairs: boolean; panel: 'passport' | 'settings' | null; toast: { title: string; body: string } | null; set: (p: Partial<Game>) => void };
-export const useGame = create<Game>((set) => ({ ready: false, failed: false, near: null, talking: null, keeperSpeaking: false, voice: 'Walk up to a shop', quality: 'high', rooftop: false, stairs: false, panel: null, toast: null, set }));
+type Game = { ready: boolean; entered: boolean; failed: boolean; near: ShopId | null; talking: ShopId | null; keeperSpeaking: boolean; voice: string; quality: 'high' | 'low'; rooftop: boolean; stairs: boolean; panel: 'passport' | 'settings' | null; toast: { title: string; body: string } | null; set: (p: Partial<Game>) => void };
+export const useGame = create<Game>((set) => ({ ready: false, entered: false, failed: false, near: null, talking: null, keeperSpeaking: false, voice: 'Walk up to a shop', quality: 'high', rooftop: false, stairs: false, panel: null, toast: null, set }));
 
 export type Word = { word: string; romanised: string; meaning: string; lang: Lang };
 type Progress = {
-  onboarded: boolean; comfortable: Lang; learning: Lang; level: Level; xp: number; coins: number; done: string[]; words: Word[]; talks: Partial<Record<Lang, number>>; stamps: { id: string; label: string; mark: string; on: string }[]; days: string[]; ambience: boolean; voices: boolean;
+  onboarded: boolean; comfortable: Lang; learning: Lang; level: Level; xp: number; coins: number; done: string[]; words: Word[]; talks: Partial<Record<Lang, number>>; stamps: { id: string; label: string; mark: string; on: string }[]; days: string[]; ambience: boolean; voices: boolean; ownVoice: boolean;
   save: (p: Partial<Progress>) => void; reset: () => void; conversation: (l: Lang) => void; reward: (missions: string[], spokeIt: boolean, words: Omit<Word, 'lang'>[], l: Lang) => void;
 };
 const today = () => new Date().toLocaleDateString('en-CA');
-const fresh = { onboarded: false, comfortable: 'en-IN' as Lang, learning: 'kn-IN' as Lang, level: 'Beginner' as Level, xp: 0, coins: 0, done: [], words: [], talks: {}, stamps: [], days: [], ambience: true, voices: true };
+const fresh = { onboarded: false, comfortable: 'en-IN' as Lang, learning: 'kn-IN' as Lang, level: 'Beginner' as Level, xp: 0, coins: 0, done: [], words: [], talks: {}, stamps: [], days: [], ambience: true, voices: true, ownVoice: false };
 const stamp = (s: Progress['stamps'], id: string, label: string, mark: string) => (s.some((x) => x.id === id) ? s : [...s, { id, label, mark, on: today() }]);
 
 export const useProgress = create<Progress>()(persist((set) => ({

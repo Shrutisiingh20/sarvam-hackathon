@@ -10,9 +10,9 @@ export const KEEPERS: Record<'chai' | 'sabzi' | 'kapde', { look: Look; p: [numbe
 
 export type Walker = { look: Look; path?: [number, number][]; p?: [number, number, number]; ry?: number; pose?: Pose; speed?: number };
 export const PEOPLE: Walker[] = [
-  { look: { skin: '#a56a45', hair: '#241814', outfit: 'saree', main: '#e07a3a', accent: '#8a2f68', legs: '#e07a3a', bun: true, bindi: true, scale: 0.96 }, path: [[1.9, 14], [1.4, -3], [2, -17], [6, -23], [2.4, -19], [2.3, 0]], speed: 0.95 },
+  { look: { skin: '#a56a45', hair: '#241814', outfit: 'saree', main: '#e07a3a', accent: '#8a2f68', legs: '#e07a3a', bun: true, bindi: true, scale: 0.96 }, path: [[1.9, 14], [1.4, -3], [2, -17], [2.6, -21], [5, -24], [2.4, -20.4], [1.2, -13], [1.2, -4], [2.3, 0]], speed: 0.95 },
   { look: { skin: '#8d583a', hair: '#1f1613', outfit: 'shirt', main: '#f3e7cf', accent: '#d9c9a5', legs: '#4c5560', moustache: true }, path: [[-1.7, -20], [-1.5, 2], [-1.6, 12], [1, 22], [-0.8, 12], [-1.1, -4]], speed: 1.15 },
-  { look: { skin: '#b57a52', hair: '#271a15', outfit: 'kurta', main: '#b7606c', accent: '#f0d49a', legs: '#f1e4cb', longHair: true, scarf: '#e8b545', scale: 0.95 }, path: [[-7, -22], [-8, -29], [4.6, -28], [6.5, -22]], speed: 1 },
+  { look: { skin: '#b57a52', hair: '#271a15', outfit: 'kurta', main: '#b7606c', accent: '#f0d49a', legs: '#f1e4cb', longHair: true, scarf: '#e8b545', scale: 0.95 }, path: [[-7, -22], [-8, -29], [4.6, -28], [4.6, -23.2]], speed: 1 },
   { look: { skin: '#8a5638', hair: '#d8d3ca', outfit: 'kurta', main: '#efe5d0', accent: '#c9b48c', legs: '#efe5d0', hat: 'turban', hatColor: '#c8402c', moustache: true }, p: [-4.72, -0.08, 0.35], ry: Math.PI / 2, pose: 'sit' },
   { look: { skin: '#9d6442', hair: '#211714', outfit: 'shirt', main: '#6f9a86', accent: '#55806c', legs: '#584a3e' }, p: [-4.72, -0.08, -0.6], ry: Math.PI / 2 + 0.3, pose: 'sit' },
   { look: { skin: '#a86c47', hair: '#211714', outfit: 'shirt', main: '#cf7b3e', accent: '#a55c2a', legs: '#49525c', scale: 0.7 }, path: [[3.4, -24], [-5, -23.4], [-6, -27], [2.2, -26.6]], speed: 1.9 },

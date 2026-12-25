@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { PEOPLE } from '@/data/characters';
 import { SHOPS } from '@/data/shops';
 import { setSignFont } from '@/lib/world/kit';
+import { colliders, pushOut } from '@/lib/world/layout';
 import { buildStreet } from '@/lib/world/scene';
 import { useGame } from '@/store/gameStore';
 import { Atmosphere, Steam } from './Atmosphere';
@@ -25,7 +26,7 @@ function Street() {
       await Promise.race([document.fonts.load(`800 64px ${f}`, 'बोल बाज़ार'), new Promise((r) => setTimeout(r, 4000))]).catch(() => {});
       await new Promise((r) => setTimeout(r, 40)); if (!on) return; // lets the loading screen paint first
       setSignFont(f);
-      try { const t = performance.now(); const built = buildStreet(); if (process.env.NODE_ENV === 'development') Object.assign(window, { street: built }); setG(built); console.info('street built in', Math.round(performance.now() - t), 'ms'); useGame.getState().set({ ready: true }); }
+      try { const t = performance.now(); const built = buildStreet(); if (process.env.NODE_ENV === 'development') Object.assign(window, { street: built, layout: { colliders, pushOut, PEOPLE } }); setG(built); console.info('street built in', Math.round(performance.now() - t), 'ms'); useGame.getState().set({ ready: true }); }
       catch (e) { console.error('street failed', e instanceof Error ? e.stack : e); useGame.getState().set({ failed: true }); }
     })();
     return () => { on = false; };

@@ -18,7 +18,7 @@ export function Player() {
       live.keys[e.code] = true;
       if (e.code.startsWith('Arrow')) e.preventDefault();
       const g = useGame.getState();
-      if (e.code !== 'KeyE' || e.repeat || g.talking || g.panel || !useProgress.getState().onboarded) return;
+      if (e.code !== 'KeyE' || e.repeat || g.talking || g.panel || !g.entered) return;
       if (g.rooftop) g.set({ rooftop: false }); else if (g.near) { e.preventDefault(); tick(); g.set({ talking: g.near }); } else if (g.stairs && useProgress.getState().done.length >= 3) g.set({ rooftop: true });
     };
     const up = (e: KeyboardEvent) => { live.keys[e.code] = false; };
@@ -29,7 +29,7 @@ export function Player() {
   useFrame((s, delta) => {
     const dt = Math.min(delta, 0.05), g = useGame.getState(), k = live.keys;
     let mx = 0, mz = 0;
-    if (!g.talking && !g.panel && !g.rooftop && useProgress.getState().onboarded) {
+    if (!g.talking && !g.panel && !g.rooftop && g.entered) {
       mx = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + live.stick.x;
       mz = (k.KeyS || k.ArrowDown ? 1 : 0) - (k.KeyW || k.ArrowUp ? 1 : 0) + live.stick.y;
     }

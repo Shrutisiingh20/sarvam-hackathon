@@ -13,10 +13,16 @@ const SCRIPT: Partial<Record<Lang, Step[]>> = {
   ],
 };
 const TEA = /chai|chaha|\btea\b|चाय|ಚಹಾ|ಚಾಯ್|ಟೀ/i;
+// Raju won't pour until the order is tried in the language being learned.
+const TRY: Partial<Record<Lang, { own: RegExp; step: Step }>> = {
+  'hi-IN': { own: /[\u0900-\u097F]|\b(mujhe|chahiye|ek|dijiye|dena|do)\b/i, step: { ...SCRIPT['hi-IN']![0], say: 'हिन्दी में बोलिए, फिर चाय पक्की!', roman: 'Hindi mein boliye, phir chai pakki!', en: 'Say it in Hindi, then the chai is yours!', hi: 'हिन्दी में बोलिए, फिर चाय पक्की!', words: [['बोलिए', 'boliye', 'say']] } },
+  'kn-IN': { own: /[\u0C80-\u0CFF]|\b(nanage|ondu|beku|kodi|chaha)\b/i, step: { ...SCRIPT['kn-IN']![0], say: 'ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ, ಚಹಾ ಕೊಡ್ತೀನಿ!', roman: 'Kannadadalli heli, chaha kodtini!', en: 'Say it in Kannada and I’ll give you chai!', hi: 'कन्नड़ में बोलिए, फिर चाय दूँगा!', words: [['ಹೇಳಿ', 'heli', 'say']] } },
+};
 export const demoReady = (l: Lang) => !!SCRIPT[l];
-export function demoTurn(said: string, learning: Lang, comfortable: Lang, turnsSoFar: number): Turn | null {
+export const demoOrdered = (l: Lang, keeperSaid: string[]) => keeperSaid.includes(SCRIPT[l]?.[0].say ?? '');
+export function demoTurn(said: string, learning: Lang, comfortable: Lang, ordered: boolean): Turn | null {
   const steps = SCRIPT[learning]; if (!steps) return null;
-  const tea = said.match(TEA), s = steps[turnsSoFar ? 1 : 0]; if (!turnsSoFar && !tea) return null;
-  return { spoken_response: s.say, romanised: s.roman, translation: comfortable === 'hi-IN' ? s.hi : s.en, pronunciation_help: { phrase: s.phrase, romanised: s.phraseRoman }, correction: '', conversation_status: turnsSoFar ? 'finished' : 'ongoing',
-    mission_progress: { intents: tea && !turnsSoFar ? ['order'] : ['customise'], item: 'plain_chai', colour: '', quote: tea?.[0] ?? '', used_learning_language: false, agreed_price: null, judged: {} }, vocabulary: s.words.map(([word, romanised, meaning]) => ({ word, romanised, meaning })) };
+  const tea = said.match(TEA), own = TRY[learning]!.own.test(said); if (!ordered && !tea) return null; const s = ordered ? steps[1] : own ? steps[0] : TRY[learning]!.step;
+  return { spoken_response: s.say, romanised: s.roman, translation: comfortable === 'hi-IN' ? s.hi : s.en, pronunciation_help: { phrase: s.phrase, romanised: s.phraseRoman }, correction: '', conversation_status: ordered ? 'finished' : 'ongoing',
+    mission_progress: { intents: tea && !ordered ? ['order'] : ['customise'], item: 'plain_chai', colour: '', quote: tea?.[0] ?? '', used_learning_language: own, agreed_price: null, judged: {} }, vocabulary: s.words.map(([word, romanised, meaning]) => ({ word, romanised, meaning })) };
 }

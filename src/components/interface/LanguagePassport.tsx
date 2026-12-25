@@ -23,7 +23,7 @@ export function LanguagePassport() {
             {p.stamps.length ? <ul className="mt-4 flex flex-wrap gap-4">{p.stamps.map((s, i) => { const c = INK[i % INK.length], l = LANGUAGES[s.mark as Lang]; return <li key={s.id} style={{ color: c, borderColor: c, transform: `rotate(${((i * 37) % 23) - 11}deg)` }} className={`grid size-[118px] place-content-center border-[3px] p-2 text-center opacity-85 mix-blend-multiply outline-2 -outline-offset-8 outline-dashed ${i % 3 === 1 ? 'rounded-xl' : 'rounded-full'}`}><span className="font-title text-xl font-extrabold leading-tight">{l ? l.native : s.mark}</span><span className="text-xs font-semibold leading-tight">{s.label}</span><span className="text-[11px]">{s.on}</span></li>; })}</ul> : <p className="mt-2">Talk to a shopkeeper to earn your first stamp.</p>}
           </div>
         </div>
-        <button ref={btn} onClick={close} className="mx-auto mt-2.5 block rounded-full bg-cream px-6 py-2 font-semibold">Close</button>
+        <button ref={btn} onClick={close} className="btn btn-main btn-small mx-auto mb-2 mt-3.5 block">Close</button>
       </div>
     </div>
   );

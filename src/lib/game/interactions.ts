@@ -27,7 +27,7 @@ export const Turn = z.object({
 });
 export type Turn = z.infer<typeof Turn>;
 export const Ask = z.object({
-  shop: z.enum(['chai', 'sabzi', 'kapde']), text: z.string().trim().min(1).max(400), comfortable: z.enum(LANG_CODES), learning: z.enum(LANG_CODES), level: z.enum(LEVELS), mission: z.string().max(40).nullable(),
+  shop: z.enum(['chai', 'sabzi', 'kapde']), text: z.string().trim().min(1).max(400), comfortable: z.enum(LANG_CODES), learning: z.enum(LANG_CODES), level: z.enum(LEVELS), mission: z.string().max(40).nullable(), list: z.boolean().default(false).describe('The text was read from a photo of a shopping list, not spoken.'),
   history: z.array(z.object({ who: z.enum(['user', 'keeper']), text: z.string().max(600) })).max(12),
 });
 export type Ask = z.infer<typeof Ask>;

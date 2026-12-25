@@ -27,6 +27,7 @@ export function Person({ w, seed }: { w: Walker; seed: number }) {
       else { const want = Math.atan2(dx, dz), t = Math.atan2(Math.sin(want - o.rotation.y), Math.cos(want - o.rotation.y)); o.rotation.y += t * (1 - Math.exp(-dt * 4)); if (!blocked) { o.position.x += (dx / d) * v * dt; o.position.z += (dz / d) * v * dt; } }
       h.pose = blocked ? 'idle' : 'walk'; h.speed = v;
     }
+    o.visible = !useGame.getState().talking || Math.hypot(o.position.x - s.camera.position.x, o.position.z - s.camera.position.z) > 2; // never blocks the view of a shopkeeper
     h.update(s.clock.elapsedTime, dt);
   });
   return <primitive object={h.group} />;
