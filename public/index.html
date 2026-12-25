@@ -39,7 +39,11 @@
   <section id="view-map" class="view" hidden>
     <h1>Your map</h1>
     <p>Stickers unlock stops. Only photos that match the activity count.</p>
-    <ol id="stops" class="stops"></ol>
+    <div id="trail" class="trail">
+      <ol id="stops"></ol>
+      <canvas id="map-owl" class="map-owl" role="img" aria-label="The owl, walking the map"></canvas>
+    </div>
+    <div id="stop-card" class="stop-card" aria-live="polite"></div>
   </section>
 
   <section id="view-fight" class="view" hidden>

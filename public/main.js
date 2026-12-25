@@ -17,6 +17,7 @@ export function show(next) {
   });
   $('add').hidden = next !== 'calendar';
   scrollTo(0, 0);
+  document.dispatchEvent(new CustomEvent('view', { detail: next }));
 }
 tabs.forEach((tab) => { tab.onclick = () => show(tab.dataset.view); });
 document.addEventListener('show-calendar', () => show('calendar'));

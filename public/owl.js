@@ -14,8 +14,9 @@ const near = (value, goal, speed, dt) => THREE.MathUtils.damp(value, goal, speed
 const smooth = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
 // What the camera shows: the middle, half the height and half the width, and where the eyes sit (0 top, 1 bottom).
 const VIEWS = {
-  full: { middle: 0.5, tall: 1.85, wide: 1.72, eyes: 0.36 },
-  peek: { middle: 1.35, tall: 1.15, wide: 1.7, eyes: 0.62 },
+  full: { middle: 0.5, tall: 1.85, wide: 1.72, eyes: 0.36, hair: 1 },
+  peek: { middle: 1.35, tall: 1.15, wide: 1.7, eyes: 0.62, hair: 1 },
+  walk: { middle: 0.6, tall: 1.8, wide: 1.6, eyes: 0.4, hair: 0.5 }, // small on screen, so fewer, thicker hairs
 };
 const EYE = vec(0.343, 0.103, 0.934).normalize();
 
@@ -184,7 +185,7 @@ export function createOwl(canvas, viewName = 'full') {
     geometry.instanceCount = layers;
     const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
       vertexShader: furVertex, fragmentShader: furFragment,
-      uniforms: { ...shared, uPart: { value: part }, uDensity: { value: density } },
+      uniforms: { ...shared, uPart: { value: part }, uDensity: { value: density * view.hair } },
     }));
     mesh.frustumCulled = false;
     parent.add(mesh);
@@ -285,6 +286,7 @@ export function createOwl(canvas, viewName = 'full') {
   const WALK = 7, WAVE = 2.4, SPIN = 1.1, CHEER = 2.2; // seconds
   const pose = { lookX: 0, lookY: 0, lid: -1, mouth: 0, sleep: 0, push: 0, armL: 0.35, armR: 0.35, stride: 0, turn: 0 };
   const started = { wave: -99, walk: -99, spin: -99, cheer: -99 };
+  let heading = null; // which way it faces while walking the map
   let time = 0, asleep = false, voice = () => 0;
   let lookX = 0, lookY = 0, lastLook = -99, nextGlance = 3, nextBlink = 2, blinkAt = -9;
   let room = 0.4, lastX = 0, lastY = 0;
@@ -315,8 +317,8 @@ export function createOwl(canvas, viewName = 'full') {
 
     // Walk to one side, turn, cross over, and come back to the middle.
     const w = min(1, max(0, since('walk') / WALK));
-    pose.stride = near(pose.stride, walking ? 1 : 0, 8, dt);
-    pose.turn = near(pose.turn, walking && since('walk') < WALK - 0.5 ? (cos(w * PI * 2) > 0 ? 1 : -1) : 0, 7, dt);
+    pose.stride = near(pose.stride, walking || heading !== null ? 1 : 0, 8, dt);
+    pose.turn = near(pose.turn, walking && since('walk') < WALK - 0.5 ? (cos(w * PI * 2) > 0 ? 1 : -1) : (heading ?? 0) / 0.95, 7, dt);
     root.position.x = walking ? sin(w * PI * 2) * room : near(root.position.x, 0, 8, dt);
     root.rotation.y = pose.turn * 0.95;
     const jump = cheering && !calm ? abs(sin((since('cheer') / CHEER) * PI * 4)) * 0.2 : 0;
@@ -442,6 +444,8 @@ export function createOwl(canvas, viewName = 'full') {
   return {
     wave() { wake(); started.wave = time; },
     walk() { wake(); if (time - started.walk > WALK) started.walk = time; },
+    // Walks on the spot while the page moves it. 0 faces us, plus is right, null stops.
+    stroll(angle) { if (angle !== null) wake(); heading = angle === null ? null : max(-1.9, min(1.9, angle)); },
     cheer() { wake(); started.cheer = time; },
     lookTo,
     setAsleep(value) { asleep = value; },
