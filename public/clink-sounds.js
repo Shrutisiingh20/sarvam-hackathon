@@ -60,6 +60,17 @@ export const sounds = {
     knockAt(c, 0, 0.28);
     for (let i = 0; i < coins; i++) clinkAt(c, 0.03 + i * 0.055 + Math.random() * 0.03, 0.06);
   },
+  stack(level) { const c = live(); buzz(6); if (c) { const pitch = 1500 * 1.075 ** level; [1, 2.4].forEach((ratio, i) => tone(c, { from: pitch * ratio, length: 0.16, volume: 0.07 / (i + 1) })); } },
+  smash() {
+    const c = live();
+    buzz([140, 40, 60, 30, 60, 30, 40]);
+    if (!c) return;
+    noise(c, { pitch: 700, narrow: 0.4, length: 0.5, volume: 0.9 });
+    tone(c, { from: 190, to: 45, length: 0.45, volume: 0.6 });
+    for (let i = 0; i < 16; i++) noise(c, { pitch: 1800 + Math.random() * 4200, narrow: 4, length: 0.07, volume: 0.45 * (1 - i / 20), at: 0.02 + (i * i) / 260 });
+    for (let i = 0; i < 14; i++) clinkAt(c, 0.3 + Math.random() * 0.85, 0.06);
+  },
+  glue() { const c = live(); buzz([10, 60, 20]); if (c) { tone(c, { from: 200, to: 760, length: 0.8, volume: 0.1, type: 'triangle' }); [1, 1.25, 1.5, 2].forEach((r, i) => tone(c, { from: 880 * r, length: 0.7, volume: 0.07, at: 0.85 + i * 0.07 })); } },
   crack() {
     const c = live();
     buzz([60, 40, 90]);

@@ -1,22 +1,8 @@
 import { ApiError, chatJson, decide } from './_sarvam.js';
 import { guarded, text } from './_guard.js';
-import { CATEGORIES, say, voice } from './_clink.js';
+import { CATEGORIES, rupees, say, voice, weekFrom } from './_clink.js';
 
-const rupees = (value) => {
-  const amount = Math.round(Number(value) * 100) / 100;
-  return amount > 0 && amount < 10_000_000 ? amount : null;
-};
 const sum = (list) => Math.round(list.reduce((total, n) => total + n, 0) * 100) / 100;
-
-// This week so far, as kept in the person's browser.
-function weekFrom(value) {
-  const eaten = {};
-  for (const id of Object.keys(CATEGORIES)) {
-    const total = rupees(value?.eaten?.[id]?.total);
-    if (total) eaten[id] = { times: Math.min(999, Math.round(Number(value.eaten[id].times)) || 1), total };
-  }
-  return { eaten, limit: rupees(value?.limit) };
-}
 
 // Prism decides what kind of message it is while 105B pulls out the amounts.
 async function understand(said) {

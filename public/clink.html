@@ -11,21 +11,24 @@
   <link rel="stylesheet" href="clink.css">
 </head>
 <body>
+  <canvas id="pig" role="img" aria-label="Clink, a painted clay piggy bank"></canvas>
+  <ul id="spill" class="spill" hidden></ul>
   <header>
     <div>
       <p id="total" class="total">₹0</p>
-      <p>eaten this week</p>
+      <p id="when">eaten this week</p>
     </div>
     <button id="limit" class="chip"></button>
   </header>
 
   <main>
     <div class="speech"><p id="bubble" class="bubble" aria-live="polite"></p></div>
-    <canvas id="pig" role="img" aria-label="Clink, a painted clay piggy bank"></canvas>
+    <div id="frame"></div>
   </main>
 
   <footer>
     <p id="error" class="error" role="alert"></p>
+    <div id="feeding" class="panel">
     <div class="actions">
       <button id="talk" class="key main" type="button">Tell him</button>
       <button id="bill" class="key" type="button">Feed a bill</button>
@@ -35,7 +38,15 @@
       <input id="words" type="text" maxlength="300" autocomplete="off" placeholder="Coffee, 180" aria-label="What did you spend?">
       <button class="key small" type="submit">Feed</button>
     </form>
-    <button id="belly" class="link" type="button">Look in his belly</button>
+    <div class="links">
+      <button id="belly" class="link" type="button">Look in his belly</button>
+      <button id="smash" class="link" type="button">Smash him</button>
+    </div>
+    </div>
+    <div id="smashing" class="panel" hidden>
+      <button id="hit" class="key main" type="button"></button>
+      <button id="spare" class="link" type="button">Let him live</button>
+    </div>
   </footer>
 
   <dialog id="limit-box" aria-labelledby="limit-name">

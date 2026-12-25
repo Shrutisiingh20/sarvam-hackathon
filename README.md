@@ -6,12 +6,13 @@ A clay piggy bank who eats your spending and reviews how it tastes. Built for th
 - **Feed him a bill** and he reads the shop and total.
 - **Set a weekly limit.** He starts to crack at 75% of it.
 - **Ask him** what you've spent this week.
+- **Smash him** to see where the week's money went, then glue him back with gold.
 
 | Sarvam product | What it does for Clink | Code |
 |---|---|---|
 | Saaras v4 | Hears you | `api/listen.js` |
 | Document AI | Reads the bill | `api/bill.js` |
-| Sarvam 105B | Pulls out amounts, writes his reviews | `api/feed.js`, `api/_clink.js` |
+| Sarvam 105B | Pulls out amounts, writes his reviews and last words | `api/feed.js`, `api/smash.js`, `api/_clink.js` |
 | Sarvam Prism | Tells spending from questions, sorts it by kind | `api/feed.js` |
 | Bulbul v4 Flash | His voice | `api/_clink.js` |
 
