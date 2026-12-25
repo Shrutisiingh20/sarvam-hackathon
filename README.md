@@ -1,5 +1,7 @@
 # Bol Bazaar (बोल बाज़ार)
 
+**[Play it live](https://bol-bazaar-nine.vercel.app)**
+
 Learn an Indian language by shopping in a 3D bazaar. Walk up to a stall, speak, and the shopkeeper answers out loud.
 
 Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track.
