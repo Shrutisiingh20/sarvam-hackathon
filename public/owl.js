@@ -12,6 +12,11 @@ const { sin, cos, abs, max, min, PI } = Math;
 const vec = (x, y, z) => new THREE.Vector3(x, y, z);
 const near = (value, goal, speed, dt) => THREE.MathUtils.damp(value, goal, speed, dt);
 const smooth = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
+// What the camera shows: the middle, half the height and half the width, and where the eyes sit (0 top, 1 bottom).
+const VIEWS = {
+  full: { middle: 0.5, tall: 1.85, wide: 1.72, eyes: 0.36 },
+  peek: { middle: 1.35, tall: 1.15, wide: 1.7, eyes: 0.62 },
+};
 const EYE = vec(0.343, 0.103, 0.934).normalize();
 
 /* ---------- Shapes ---------- */
@@ -143,7 +148,8 @@ const furFragment = /* glsl */ `
 
 /* ---------- The owl ---------- */
 
-export function createOwl(canvas) {
+export function createOwl(canvas, viewName = 'full') {
+  const view = VIEWS[viewName];
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
@@ -276,9 +282,9 @@ export function createOwl(canvas) {
 
   /* ---------- Movement ---------- */
 
-  const WALK = 7, WAVE = 2.4, SPIN = 1.1; // seconds
+  const WALK = 7, WAVE = 2.4, SPIN = 1.1, CHEER = 2.2; // seconds
   const pose = { lookX: 0, lookY: 0, lid: -1, mouth: 0, sleep: 0, push: 0, armL: 0.35, armR: 0.35, stride: 0, turn: 0 };
-  const started = { wave: -99, walk: -99, spin: -99 };
+  const started = { wave: -99, walk: -99, spin: -99, cheer: -99 };
   let time = 0, asleep = false, voice = () => 0;
   let lookX = 0, lookY = 0, lastLook = -99, nextGlance = 3, nextBlink = 2, blinkAt = -9;
   let room = 0.4, lastX = 0, lastY = 0;
@@ -286,7 +292,7 @@ export function createOwl(canvas) {
   function move(dt) {
     time += dt;
     const since = (name) => time - started[name];
-    const waving = since('wave') < WAVE, walking = since('walk') < WALK;
+    const waving = since('wave') < WAVE, walking = since('walk') < WALK, cheering = since('cheer') < CHEER;
 
     // Look at the finger. When it has been still for a while, look around.
     if (time - lastLook > 4 && time > nextGlance) {
@@ -313,6 +319,8 @@ export function createOwl(canvas) {
     pose.turn = near(pose.turn, walking && since('walk') < WALK - 0.5 ? (cos(w * PI * 2) > 0 ? 1 : -1) : 0, 7, dt);
     root.position.x = walking ? sin(w * PI * 2) * room : near(root.position.x, 0, 8, dt);
     root.rotation.y = pose.turn * 0.95;
+    const jump = cheering && !calm ? abs(sin((since('cheer') / CHEER) * PI * 4)) * 0.2 : 0;
+    root.position.y = near(root.position.y, jump, 30, dt);
     const step = time * 9;
     const hop = abs(sin(step)) * 0.07 * pose.stride;
 
@@ -338,11 +346,11 @@ export function createOwl(canvas) {
       eyeball.rotation.set(-pose.lookY * 0.32, pose.lookX * 0.4, 0);
       cover.rotation.x = lid;
       shine.visible = lid < -0.45; // the lid would cover it
-      brow.position.y = 0.45 + pose.mouth * 0.05 + (waving || s < 1 ? 0.05 : 0) - pose.sleep * 0.03;
+      brow.position.y = 0.45 + pose.mouth * 0.05 + (waving || cheering || s < 1 ? 0.05 : 0) - pose.sleep * 0.03;
       brow.rotation.z = -side * (0.16 + pose.sleep * 0.15);
     });
 
-    const gape = 0.012 + pose.mouth * 0.13 + (waving ? 0.06 : 0);
+    const gape = 0.012 + pose.mouth * 0.13 + (cheering ? 0.1 : waving ? 0.06 : 0);
     mouth.scale.y = gape;
     mouth.position.y = -0.2 - gape * 0.8;
     tongue.scale.y = gape * 0.45;
@@ -351,11 +359,13 @@ export function createOwl(canvas) {
 
     // Arms: hang by the sides, swing while walking, and the right one waves.
     const hello = 2.45 + sin(since('wave') * 13) * 0.24;
-    pose.armL = near(pose.armL, 0.35 + pose.mouth * 0.35, 10, dt);
-    pose.armR = near(pose.armR, waving ? hello : 0.35 + pose.mouth * 0.35, waving ? 14 : 8, dt);
+    const punch = 2.5 + sin(since('cheer') * 16) * 0.2;
+    const rest = 0.35 + pose.mouth * 0.35;
+    pose.armL = near(pose.armL, cheering ? punch : rest, cheering ? 14 : 8, dt);
+    pose.armR = near(pose.armR, cheering ? punch : waving ? hello : rest, cheering || waving ? 14 : 8, dt);
     arms.forEach(({ s: side, arm }) => {
       arm.rotation.z = side * (side < 0 ? pose.armL : pose.armR);
-      arm.rotation.x = -0.25 * (side > 0 && waving ? 0 : 1) + side * sin(step) * 0.5 * pose.stride;
+      arm.rotation.x = -0.25 * (cheering || (side > 0 && waving) ? 0 : 1) + side * sin(step) * 0.5 * pose.stride;
     });
     feet.forEach(({ s: side, foot }) => {
       foot.position.y = -0.96 + max(0, side * sin(step)) * 0.16 * pose.stride;
@@ -363,14 +373,14 @@ export function createOwl(canvas) {
     });
 
     // Fur trails behind the movement.
-    const speedX = (root.position.x - lastX) / max(dt, 0.001), speedY = (torso.position.y - lastY) / max(dt, 0.001);
-    lastX = root.position.x; lastY = torso.position.y;
+    const speedX = (root.position.x - lastX) / max(dt, 0.001), speedY = (torso.position.y + root.position.y - lastY) / max(dt, 0.001);
+    lastX = root.position.x; lastY = torso.position.y + root.position.y;
     const push = shared.uPush.value;
     push.x = near(push.x, max(-0.7, min(0.7, -speedX * 0.35)), 8, dt);
     push.y = near(push.y, max(-0.5, min(0.5, -speedY * 0.5)), 8, dt);
     shared.uTime.value = calm ? 0 : time;
     shadow.position.x = root.position.x;
-    shadow.scale.setScalar(1 - hop * 1.5);
+    shadow.scale.setScalar(1 - (hop + root.position.y) * 1.5);
   }
 
   /* ---------- Screen size, touch and drawing ---------- */
@@ -382,22 +392,23 @@ export function createOwl(canvas) {
     renderer.setPixelRatio(sharpness);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
-    const distance = max(1.85, 1.72 / camera.aspect) / Math.tan((14 * PI) / 180);
-    camera.position.set(0, 0.95, distance);
-    camera.lookAt(0, 0.5, 0);
+    const distance = max(view.tall, view.wide / camera.aspect) / Math.tan((14 * PI) / 180);
+    camera.position.set(0, view.middle + distance * 0.06, distance);
+    camera.lookAt(0, view.middle, 0);
     camera.updateProjectionMatrix();
     room = max(0.25, min(1.6, Math.tan((14 * PI) / 180) * distance * camera.aspect - 1.45));
   }
   new ResizeObserver(resize).observe(canvas);
   resize();
 
-  const lookAt = (event) => {
+  function lookTo(x, y) {
     const box = canvas.getBoundingClientRect();
     const reach = max(160, min(box.width, box.height) * 0.6);
-    lookX = max(-1, min(1, (event.clientX - box.left - box.width / 2) / reach));
-    lookY = max(-1, min(1, (box.top + box.height * 0.36 - event.clientY) / reach));
+    lookX = max(-1, min(1, (x - box.left - box.width / 2) / reach));
+    lookY = max(-1, min(1, (box.top + box.height * view.eyes - y) / reach));
     lastLook = time;
-  };
+  }
+  const lookAt = (event) => lookTo(event.clientX, event.clientY);
   addEventListener('pointermove', lookAt, { passive: true });
   addEventListener('pointerdown', lookAt, { passive: true });
 
@@ -411,10 +422,15 @@ export function createOwl(canvas) {
     else if (time - started.spin > SPIN) started.spin = time;
   });
 
+  // Rest the phone while the owl is off screen or behind a dialog.
+  let onScreen = true;
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; }).observe(canvas);
+
   let last = 0, slow = 0;
   renderer.setAnimationLoop((now) => {
     const gap = (now - last) / 1000;
     last = now;
+    if (!onScreen || document.querySelector('dialog[open]')) return;
     // If the phone can't keep up, draw a little less sharply.
     slow = gap > 0.028 && gap < 0.25 ? slow + 1 : max(0, slow - 1);
     if (slow > 40 && sharpness > 1) { sharpness = max(1, sharpness - 0.35); slow = 0; resize(); }
@@ -426,6 +442,9 @@ export function createOwl(canvas) {
   return {
     wave() { wake(); started.wave = time; },
     walk() { wake(); if (time - started.walk > WALK) started.walk = time; },
+    cheer() { wake(); started.cheer = time; },
+    lookTo,
+    setAsleep(value) { asleep = value; },
     sleep() { asleep = !asleep; return asleep; },
     // `loudness` returns 0 to 1, so the beak can follow whatever is playing.
     talkWith(loudness) { wake(); voice = loudness; },
