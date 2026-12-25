@@ -12,7 +12,7 @@ Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track.
 - Hear how a local would say your line, slowly.
 - Earn XP, coins and stamps in your Language Passport. Three missions open the rooftop.
 
-**Languages:** Hindi, Kannada, Tamil, Telugu, Bengali, Marathi, Malayalam and English. Any one can be the language you know or the one you're learning.
+**Languages:** Hindi, Kannada, Tamil, Telugu, Bengali, Marathi, Malayalam, Gujarati, Punjabi, Odia and English. Any one can be the language you know or the one you're learning.
 
 ## Sarvam products used
 
@@ -20,15 +20,16 @@ Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track.
 |---|---|---|
 | Saaras v4 (speech to text) | Hears you, including mixed languages | `src/lib/sarvam/speech.ts` |
 | Sarvam 105B (chat, strict JSON) | Plays the shopkeeper, and separately coaches your language | `src/lib/sarvam/llm.ts` |
+| Sarvam Prism (decisions) | Judges whether your words really attempted a mission | `src/lib/sarvam/prism.ts` |
 | Bulbul v3 (text to speech) | Gives each shopkeeper their own voice | `src/lib/sarvam/tts.ts` |
 | Mayura v1 (translation) | Translates a word when you tap it | `src/lib/sarvam/language.ts` |
 
 ### How one turn works
 
 1. Saaras turns your speech into text.
-2. Sarvam 105B is called twice at once. One call replies as the shopkeeper. The other judges what you meant and how you said it.
+2. Three calls run at once. Sarvam 105B replies as the shopkeeper, and a second 105B call coaches how you said it. Prism decides how likely it is that you attempted the mission.
 3. The server checks both answers: the right script, the right prices, no deal below the shop's lowest price. If a check fails, it asks once more.
-4. The game decides if you earned the mission. The model has to point to your own words, so chatting about the weather never earns a chai.
+4. The game decides if you earned the mission, using Prism's answer, the item and the price. It also needs a quote from your own words, so chatting about the weather never earns a chai.
 5. Bulbul speaks the reply.
 
 ## Run it

@@ -8,7 +8,7 @@ import { CallError, post } from '@/lib/api';
 import { playVoice, reward as rewardSound, stopVoice, tick } from '@/lib/audio/sounds';
 import type { Turn } from '@/lib/game/interactions';
 import { MISSIONS } from '@/lib/game/missions';
-import { completed } from '@/lib/game/progression';
+import { attempted, completed } from '@/lib/game/progression';
 import { useGame, useProgress, type ShopId } from '@/store/gameStore';
 
 type State = 'idle' | 'listening' | 'processing' | 'responding' | 'speaking';
@@ -48,7 +48,7 @@ export function ConversationPanel({ id }: { id: ShopId }) {
       else try { r = await post<Turn>('converse', { shop: id, text: t, comfortable, learning, level: p.level, mission: mission?.id ?? null, history: history.current.slice(-10) }); }
       catch (e) { if (e instanceof CallError && e.code === 'no_key') { setDemo(true); r = scripted(); } else throw e; }
       if (!alive.current) return; if (!r) { setError(noScript); setState('idle'); return; }
-      if (r.mission_progress.intents.includes('bargain')) haggled.current = true;
+      if (attempted(r, 'bargain', r.mission_progress.intents.includes('bargain'))) haggled.current = true;
       const won = completed(id, t, r, haggled.current, useProgress.getState().done);
       history.current.push({ who: 'user', text: t }, { who: 'keeper', text: r.spoken_response });
       if (!counted.current) { counted.current = true; p.conversation(learning); }

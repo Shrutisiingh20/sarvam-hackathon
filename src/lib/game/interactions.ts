@@ -11,6 +11,7 @@ export const Turn = z.object({
     item: z.string().max(40).describe('Stock id they are talking about, or "".'),
     colour: z.string().max(30).describe('Colour they named, as one English word, or "".'),
     used_learning_language: z.boolean(),
+    judged: z.record(z.string(), z.number()).describe('How likely Prism thinks each mission was attempted, 0 to 1.'),
     agreed_price: z.number().nullable().describe('Rupees per unit, only if a sale is agreed in this turn. Otherwise null.'),
   }),
   pronunciation_help: z.object({

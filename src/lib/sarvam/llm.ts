@@ -4,6 +4,7 @@ import { STOCK } from '@/data/stock';
 import { type Ask, INTENTS, Turn as TurnShape, type Turn } from '@/lib/game/interactions';
 import { MISSIONS } from '@/lib/game/missions';
 import { ApiError, sarvam } from './client';
+import { judge } from './prism';
 
 const WHO = {
   chai: 'You are Raju, a cheerful chai seller in his forties with a yellow handcart. You joke, call people "friend", and are proud of your ginger. You always ask how much sugar they want.',
@@ -79,7 +80,7 @@ async function structured<T extends z.ZodType>(name: string, shape: T, messages:
   return best;
 }
 
-const SCRIPT: Record<Lang, RegExp> = { 'hi-IN': /[\u0900-\u097F]/g, 'mr-IN': /[\u0900-\u097F]/g, 'bn-IN': /[\u0980-\u09FF]/g, 'ta-IN': /[\u0B80-\u0BFF]/g, 'te-IN': /[\u0C00-\u0C7F]/g, 'kn-IN': /[\u0C80-\u0CFF]/g, 'ml-IN': /[\u0D00-\u0D7F]/g, 'en-IN': /[A-Za-z]/g };
+const SCRIPT: Record<Lang, RegExp> = { 'hi-IN': /[\u0900-\u097F]/g, 'mr-IN': /[\u0900-\u097F]/g, 'bn-IN': /[\u0980-\u09FF]/g, 'ta-IN': /[\u0B80-\u0BFF]/g, 'te-IN': /[\u0C00-\u0C7F]/g, 'kn-IN': /[\u0C80-\u0CFF]/g, 'ml-IN': /[\u0D00-\u0D7F]/g, 'gu-IN': /[\u0A80-\u0AFF]/g, 'pa-IN': /[\u0A00-\u0A7F]/g, 'od-IN': /[\u0B00-\u0B7F]/g, 'en-IN': /[A-Za-z]/g };
 /** True when most letters are in the script this language is written in. */
 const written = (s: string, l: Lang) => { const all = s.match(/[\p{L}\p{M}]/gu)?.length ?? 0; return !all || (s.match(SCRIPT[l])?.length ?? 0) / all > 0.5; };
 
@@ -92,17 +93,18 @@ function alike(a: string, b: string) {
 }
 const quotesIt = (s: string, l: Lang, c: Lang) => l !== 'en-IN' && String(SCRIPT[l]) !== String(SCRIPT[c]) && !!s.match(SCRIPT[l]);
 
-/** Sarvam 105B twice at once: one call plays the shopkeeper, the other coaches the visitor's language. */
+/** Three calls at once: Sarvam 105B plays the shopkeeper, 105B again coaches the visitor's language, and Prism judges the missions. */
 export async function converse(a: Ask): Promise<Turn> {
   const { L, C } = names(a), floor = Math.min(...STOCK[a.shop].map((i) => i.floor));
   const badPrices = (v: z.infer<typeof KeeperReply>) => v.prices_said.flatMap((q) => { const i = STOCK[a.shop].find((x) => x.id === q.item); return i && (q.rupees < i.floor || q.rupees > i.price) ? [`${i.name} is ₹${i.price} per ${i.unit}, not ₹${q.rupees}`] : []; });
-  const [k, c] = await Promise.all([
+  const [k, c, judged] = await Promise.all([
     structured('shopkeeper', KeeperReply, [{ role: 'system', content: keeperPrompt(a) }, ...a.history.map((h) => ({ role: h.who === 'user' ? 'user' : 'assistant', content: h.text })), { role: 'user', content: a.text }], 0.35, (v) => [
       ...(written(v.spoken_response, a.learning) ? [] : [`spoken_response must be in ${L} script`]), ...(written(v.translation, a.comfortable) ? [] : [`translation must be in ${C}`]), ...(written(v.romanised, 'en-IN') ? [] : ['romanised must use Latin letters']), ...badPrices(v), ...(v.agreed_price > 0 && v.agreed_price < floor ? ['that price is too low, refuse it'] : [])]),
     structured('coach', CoachNote, [{ role: 'system', content: coachPrompt(a) }, { role: 'user', content: a.text }], 0.2, (v) => [
       ...(written(v.phrase, a.learning) ? [] : [`phrase must be in ${L} script`]), ...(written(v.correction, a.comfortable) ? [] : [`correction must be a ${C} sentence`]), ...(written(v.romanised, 'en-IN') ? [] : ['romanised must use Latin letters']),
       ...(quotesIt(v.correction, a.learning, a.comfortable) ? [`correction must not contain ${L} words`] : []),
       ...(v.verdict !== 'right' && Math.max(alike(a.text, v.romanised), alike(a.text, v.phrase)) > 0.85 ? ['the visitor already said it the way your phrase does, so verdict is "right", used_learning_language is true, and the correction only praises them'] : [])]).catch((e) => { console.warn('coach failed:', String(e)); return null; }),
+    judge(a.shop, a.text, a.history.at(-1)?.text ?? ''),
   ]);
   const haggling = c?.value.intents.some((i) => i === 'bargain' || i === 'accept_price'); // an offer rarely names the item, and only the shopkeeper sees the whole chat
   const item = STOCK[a.shop].find((i) => i.id === (haggling ? k?.value.item || c?.value.item : c?.value.item || k?.value.item)) ?? null, deal = k && k.value.agreed_price > 0 ? k.value.agreed_price : null;
@@ -111,7 +113,7 @@ export async function converse(a: Ask): Promise<Turn> {
   return TurnShape.parse({
     spoken_response: v.spoken_response, romanised: ok(v.romanised, 'en-IN'), translation: ok(v.translation, a.comfortable),
     pronunciation_help: n && written(n.phrase, a.learning) ? { phrase: n.phrase, romanised: ok(n.romanised, 'en-IN') } : { phrase: '', romanised: '' }, correction: n && !quotesIt(n.correction, a.learning, a.comfortable) ? ok(n.correction.replace(/^(right|slip|other_language)\s*[:,-]\s*/i, '').replace(/^\p{Ll}/u, (x) => x.toUpperCase()), a.comfortable) : '',
-    conversation_status: v.finished ? 'finished' : 'ongoing', mission_progress: { quote: n?.quote ?? '', intents: n?.intents ?? [], item: item?.id ?? '', colour: n?.colour ?? '', used_learning_language: n?.used_learning_language ?? false, agreed_price: deal },
+    conversation_status: v.finished ? 'finished' : 'ongoing', mission_progress: { quote: n?.quote ?? '', intents: n?.intents ?? [], item: item?.id ?? '', colour: n?.colour ?? '', used_learning_language: n?.used_learning_language ?? false, agreed_price: deal, judged },
     vocabulary: v.vocabulary.filter((w) => written(w.word, a.learning) && written(w.meaning, a.comfortable)).slice(0, 3),
   });
 }

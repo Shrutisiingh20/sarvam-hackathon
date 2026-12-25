@@ -9,6 +9,9 @@ export const GREETINGS: Record<Lang, Record<ShopId, [string, string]>> = {
   'bn-IN': { chai: ['নমস্কার! কী নেবেন?', 'Nomoshkar! Ki neben?'], sabzi: ['আসুন! কী লাগবে?', 'Ashun! Ki lagbe?'], kapde: ['নমস্কার! কী দেখাব?', 'Nomoshkar! Ki dekhabo?'] },
   'mr-IN': { chai: ['नमस्कार! काय घेणार?', 'Namaskar! Kaay ghenaar?'], sabzi: ['या! काय हवं?', 'Yaa! Kaay hava?'], kapde: ['नमस्कार! काय दाखवू?', 'Namaskar! Kaay daakhavu?'] },
   'ml-IN': { chai: ['നമസ്കാരം! എന്താ വേണ്ടത്?', 'Namaskaram! Enthaa vendathu?'], sabzi: ['വരൂ! എന്താ വേണ്ടത്?', 'Varoo! Enthaa vendathu?'], kapde: ['നമസ്കാരം! എന്താ കാണിക്കേണ്ടത്?', 'Namaskaram! Enthaa kaanikkendathu?'] },
+  'gu-IN': { chai: ['નમસ્તે! શું લેશો?', 'Namaste! Shu lesho?'], sabzi: ['આવો! શું જોઈએ?', 'Aavo! Shu joiye?'], kapde: ['નમસ્તે! શું બતાવું?', 'Namaste! Shu bataavu?'] },
+  'pa-IN': { chai: ['ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਕੀ ਲਓਗੇ?', 'Sat sri akaal! Ki laoge?'], sabzi: ['ਆਓ ਜੀ! ਕੀ ਚਾਹੀਦਾ ਹੈ?', 'Aao ji! Ki chaahida hai?'], kapde: ['ਸਤ ਸ੍ਰੀ ਅਕਾਲ! ਕੀ ਦਿਖਾਵਾਂ?', 'Sat sri akaal! Ki dikhaavaan?'] },
+  'od-IN': { chai: ['ନମସ୍କାର! କଣ ନେବେ?', 'Namaskar! Kana nebe?'], sabzi: ['ଆସନ୍ତୁ! କଣ ଦରକାର?', 'Aasantu! Kana darakaar?'], kapde: ['ନମସ୍କାର! କଣ ଦେଖାଇବି?', 'Namaskar! Kana dekhaaibi?'] },
   'en-IN': { chai: ['Hello! What will you have?', ''], sabzi: ['Come, come! What do you need?', ''], kapde: ['Welcome! What may I show you?', ''] },
 };
 export const GREETING_MEANING: Record<Lang, Record<ShopId, string>> = Object.fromEntries((Object.keys(GREETINGS) as Lang[]).map((l) => [l, Object.fromEntries((['chai', 'sabzi', 'kapde'] as ShopId[]).map((s) => [s, GREETINGS[l][s][0]]))])) as Record<Lang, Record<ShopId, string>>;

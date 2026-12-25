@@ -8,7 +8,7 @@ const ABOUT = { Beginner: 'Short, simple lines', Intermediate: 'Everyday talk', 
 export function Onboarding() {
   const p = useProgress(), [step, setStep] = useState(0), next = () => { wake(); tick(); setStep(step + 1); };
   const pick = (l: Lang, key: 'comfortable' | 'learning') => { p.save({ [key]: l }); if (key === 'comfortable' && p.learning === l) p.save({ learning: l === 'hi-IN' ? 'kn-IN' : 'hi-IN' }); next(); };
-  const grid = (key: 'comfortable' | 'learning') => <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">{LANG_CODES.filter((l) => key === 'comfortable' || l !== p.comfortable).map((l) => <button key={l} onClick={() => pick(l, key)} className="rounded-2xl bg-white px-3 py-3 text-left hover:bg-mustard"><span className="block text-xl font-semibold">{LANGUAGES[l].native}</span><span className="text-sm text-ink/75">{LANGUAGES[l].name}</span></button>)}</div>;
+  const grid = (key: 'comfortable' | 'learning') => <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">{LANG_CODES.filter((l) => key === 'comfortable' || l !== p.comfortable).map((l) => <button key={l} onClick={() => pick(l, key)} className="rounded-2xl bg-white px-3 py-2 text-left sm:py-3 hover:bg-mustard"><span className="block text-xl font-semibold">{LANGUAGES[l].native}</span><span className="text-sm text-ink/75">{LANGUAGES[l].name}</span></button>)}</div>;
   const h = 'font-title text-3xl font-extrabold leading-tight';
   return (
     <div className="fixed inset-0 grid place-items-end overflow-auto bg-gradient-to-t from-[#3a1a0ecc] to-transparent p-4 sm:place-items-center sm:p-6">
