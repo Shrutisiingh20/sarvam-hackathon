@@ -1,0 +1,12 @@
+.env
+.DS_Store
+.vercel
+# Personal test photos
+/*.jpg
+/*.jpeg
+/*.png
+/*.heic
+/*.JPG
+/*.JPEG
+/*.PNG
+/*.HEIC
