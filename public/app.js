@@ -1,22 +1,25 @@
 import { cutOut, loadCutter, makeCanvas } from './cutout.js';
 import { allStickers, saveSticker, removeSticker } from './store.js';
-import { SEAL_ANGLE, drawPeel, drawSeal, sealed } from './sticker.js';
+import { SEAL_ANGLE, drawMoon, drawPeel, drawSeal, sealed } from './sticker.js';
+import { post, toast } from './net.js';
+import { micButton, stopMic } from './voice.js';
 
 const DAY_ENDS_AT = 4; // 4 am: a midnight workout belongs to the evening before
-const ACTIVITIES = ['Gym', 'MMA', 'Cycling', 'Push-ups', 'Tennis', 'Other'];
+export const ACTIVITIES = ['Gym', 'MMA', 'Cycling', 'Push-ups', 'Tennis', 'Other'];
 
-const $ = (id) => document.getElementById(id);
+export const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((done) => setTimeout(done, calm ? 0 : ms));
 const two = (n) => String(n).padStart(2, '0');
-const dayKey = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
-const dayOf = (d) => { const day = new Date(d); day.setHours(day.getHours() - DAY_ENDS_AT); return day; };
+export const dayKey = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+export const dayOf = (d) => { const day = new Date(d); day.setHours(day.getHours() - DAY_ENDS_AT); return day; };
 const clock = (d) => new Date(d).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 const tilt = (id) => (parseInt(id.slice(0, 4), 16) % 17) - 8;
 
-let stickers = [];
+export let stickers = [];
 let shown = dayOf(new Date());
 let current = null; // the sticker being made
+let preset = null; // activity picked from the map
 let attempt = 0;    // lets a closed or restarted cut-out stop quietly
 const urls = new Map();
 
@@ -35,7 +38,7 @@ function animate(ms, step) {
 
 /* Calendar */
 
-function picture(sticker) {
+export function picture(sticker) {
   if (!urls.has(sticker.id)) urls.set(sticker.id, URL.createObjectURL(sticker.image));
   const img = new Image();
   img.src = urls.get(sticker.id);
@@ -44,6 +47,8 @@ function picture(sticker) {
 }
 
 const onDay = (key) => stickers.filter((s) => s.day === key).sort((a, b) => a.at - b.at);
+
+export const isWorkout = (s) => !s.kind || s.kind === 'workout';
 
 function render() {
   const year = shown.getFullYear(), month = shown.getMonth();
@@ -59,7 +64,7 @@ function render() {
   let total = 0;
   for (let n = 1; n <= new Date(year, month + 1, 0).getDate(); n++) {
     const date = new Date(year, month, n), key = dayKey(date), list = onDay(key);
-    total += list.length;
+    total += list.filter((s) => isWorkout(s)).length;
     const cell = document.createElement(list.length ? 'button' : 'div');
     cell.className = 'cell';
     cell.dataset.day = key;
@@ -84,7 +89,8 @@ function render() {
     cells.push(cell);
   }
   $('days').replaceChildren(...cells);
-  $('count').textContent = total ? `${total} ${total === 1 ? 'sticker' : 'stickers'} this month` : 'No stickers this month yet.';
+  $('count').textContent = total ? `${total} ${total === 1 ? 'workout' : 'workouts'} this month` : 'No workouts this month yet.';
+  document.dispatchEvent(new Event('stickers'));
 }
 
 function openDay(key) {
@@ -93,7 +99,7 @@ function openDay(key) {
   $('day-stickers').replaceChildren(...onDay(key).map((sticker) => {
     const figure = document.createElement('figure');
     const caption = document.createElement('figcaption');
-    caption.textContent = `${sticker.activity}, ${clock(sticker.at)}`;
+    caption.textContent = sticker.kind === 'rest' ? 'Rest day' : `${sticker.activity}, ${clock(sticker.at)}`;
     const remove = document.createElement('button');
     remove.textContent = 'Remove';
     remove.setAttribute('aria-label', `Remove ${caption.textContent}`);
@@ -106,10 +112,36 @@ function openDay(key) {
       render();
       onDay(key).length ? openDay(key) : $('day').close();
     };
-    figure.append(picture(sticker), caption, remove);
+    figure.append(picture(sticker), caption);
+    if (sticker.photo && !sticker.checked) figure.append(recheck(sticker, key));
+    figure.append(remove);
     return figure;
   }));
   if (!$('day').open) $('day').showModal();
+}
+
+function recheck(sticker, key) {
+  const button = document.createElement('button');
+  button.textContent = 'Not on the map. Check again';
+  button.onclick = async () => {
+    button.disabled = true;
+    button.textContent = 'Checking…';
+    try {
+      // The untouched photo, because the sticker has the activity written on it.
+      const { match, seen } = await post('check-photo', { image: sticker.photo, activity: sticker.activity });
+      if (!match) { toast(`Looks like ${seen}, not ${sticker.activity}.`); openDay(key); return; }
+      sticker.checked = true;
+      delete sticker.photo;
+      await saveSticker(sticker);
+      render();
+      openDay(key);
+      toast('Matched. It counts on the map now.');
+    } catch (error) {
+      toast(error.message);
+      openDay(key);
+    }
+  };
+  return button;
 }
 
 function turnMonth(by) {
@@ -119,13 +151,23 @@ function turnMonth(by) {
 
 /* Making a sticker */
 
-async function readPhoto(file) {
+export async function readPhoto(file, max = 1280) {
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
   const canvas = makeCanvas(bitmap.width * scale, bitmap.height * scale);
   canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
   return canvas;
+}
+
+export function asJpeg(source, max = 900) {
+  const scale = Math.min(1, max / Math.max(source.width, source.height));
+  const canvas = makeCanvas(source.width * scale, source.height * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.85);
 }
 
 function fail(message) {
@@ -196,11 +238,13 @@ async function startStudio(file) {
   await wait(500);
   if (stale()) return;
 
-  current = { frame, sticker };
+  current = { frame, sticker, photo };
   $('studio-status').textContent = 'That’s a sticker.';
   const now = new Date();
   $('when').value = $('when').max = `${dayKey(now)}T${two(now.getHours())}:${two(now.getMinutes())}`;
   $('form-error').textContent = '';
+  $('anyway').hidden = true;
+  if (preset) pick(preset);
   $('details').hidden = false;
 }
 
@@ -239,7 +283,29 @@ async function snip(frame, photo, { path }) {
   svg.remove();
 }
 
-async function stickIt(activity, at) {
+function pick(activity) {
+  const known = ACTIVITIES.includes(activity) ? activity : 'Other';
+  document.querySelector(`[name="activity"][value="${known}"]`).checked = true;
+  $('other').hidden = known !== 'Other';
+  if (known === 'Other') $('other').value = activity === 'Other' ? '' : activity;
+}
+
+// Saves a finished picture straight to a day, without the photo steps.
+export async function addSticker({ canvas, ...rest }) {
+  const image = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', 0.9));
+  const now = new Date();
+  const entry = { id: crypto.randomUUID(), day: dayKey(dayOf(now)), at: now.getTime(), image, ...rest };
+  await saveSticker(entry);
+  stickers.push(entry);
+  render();
+}
+
+export function addPhoto(activity) {
+  preset = activity ?? null;
+  $('file').click();
+}
+
+async function stickIt(activity, at, checked) {
   const { frame, sticker } = current;
   const label = activity.toUpperCase(), time = clock(at);
   const done = sealed(sticker, label, time);
@@ -266,11 +332,13 @@ async function stickIt(activity, at) {
   const blob = await new Promise((resolve) => done.canvas.toBlob(resolve, 'image/webp', 0.9));
   if (!blob) throw new Error('Could not save the image');
   const day = dayOf(at);
-  const entry = { id: crypto.randomUUID(), day: dayKey(day), at: at.getTime(), activity, image: blob };
+  const entry = { id: crypto.randomUUID(), day: dayKey(day), at: at.getTime(), activity, image: blob, kind: 'workout', checked };
+  if (!checked && ACTIVITIES.slice(0, -1).includes(activity)) entry.photo = asJpeg(current.photo);
   await saveSticker(entry);
 
   const from = sticker.getBoundingClientRect();
   $('studio').close();
+  document.dispatchEvent(new Event('show-calendar')); // the sticker lands there, even from the map
   shown = day;
   render();
   await fly(done.canvas, from, ratio, entry);
@@ -319,12 +387,16 @@ async function fly(image, from, ratio, entry) {
 $('activities').innerHTML = ACTIVITIES.map((name) =>
   `<label><input type="radio" name="activity" value="${name}"><span>${name}</span></label>`).join('');
 $('activities').onchange = (event) => {
+  $('anyway').hidden = true;
+  $('form-error').textContent = '';
   $('other').hidden = event.target.value !== 'Other';
   if (!$('other').hidden) $('other').focus();
 };
 
-$('details').onsubmit = async (event) => {
-  event.preventDefault();
+$('details').onsubmit = (event) => { event.preventDefault(); submit(false); };
+$('anyway').onclick = () => submit(true);
+
+async function submit(skipCheck) {
   if (!current) return;
   const picked = document.querySelector('[name="activity"]:checked')?.value;
   const activity = picked === 'Other' ? $('other').value.trim() : picked;
@@ -332,32 +404,73 @@ $('details').onsubmit = async (event) => {
   if (!activity) { $('form-error').textContent = 'Pick what you did.'; return; }
   if (at > new Date()) { $('form-error').textContent = 'That time hasn’t happened yet. Pick an earlier one.'; return; }
   $('form-error').textContent = '';
+  $('anyway').hidden = true;
   const button = $('details').querySelector('[type="submit"]');
   button.disabled = true;
   try {
-    await stickIt(activity, at);
+    const mine = attempt;
+    let checked = false, note = '';
+    if (!skipCheck && picked !== 'Other') {
+      button.textContent = 'Checking your photo…';
+      try {
+        const { match, seen } = await post('check-photo', { image: asJpeg(current.photo), activity });
+        if (mine !== attempt) return;
+        if (!match) {
+          $('form-error').textContent = `That looks like ${seen}, not ${activity}. Change it, or stick it on without map credit.`;
+          $('anyway').hidden = false;
+          return;
+        }
+        checked = true;
+      } catch (error) {
+        if (mine !== attempt) return;
+        note = 'Photo not checked, so it’s not on the map yet. Tap the day to try again.';
+      }
+    }
+    await stickIt(activity, at, checked);
+    if (note) toast(note);
   } catch (error) {
     console.error(error);
     $('stage').querySelector('.seal')?.remove();
     $('form-error').textContent = 'Your sticker didn’t save. Try again.';
   } finally {
     button.disabled = false;
+    button.textContent = 'Stick it on';
   }
-};
+}
 
-$('add').onclick = $('retry').onclick = () => $('file').click();
+$('add').onclick = () => addPhoto();
+$('retry').onclick = () => $('file').click();
+micButton($('say-log'), async (said) => {
+  const now = new Date();
+  const local = `${dayKey(now)}T${two(now.getHours())}:${two(now.getMinutes())}`;
+  const day = now.toLocaleDateString('en-US', { weekday: 'long' });
+  const { activity, when } = await post('understand', { kind: 'log', text: said, now: `${day} ${local}` });
+  if (activity) pick(activity);
+  if (when) $('when').value = when;
+  $('anyway').hidden = true;
+  $('form-error').textContent = activity || when ? '' : 'Didn’t get that. Pick it below.';
+}, (message) => { $('form-error').textContent = message; });
+$('rest').onclick = async () => {
+  const today = dayKey(dayOf(new Date()));
+  if (stickers.some((s) => s.day === today && s.kind === 'rest')) { toast('Today already has a rest sticker.'); return; }
+  try {
+    shown = dayOf(new Date());
+    await addSticker({ canvas: drawMoon(), activity: 'Rest', kind: 'rest' });
+  } catch { toast('Your sticker didn’t save. Try again.'); }
+};
+export const shownMonth = () => shown;
 $('file').onchange = () => {
   const [file] = $('file').files;
   $('file').value = '';
   if (file) startStudio(file);
 };
-$('studio').onclose = () => { attempt++; };
+$('studio').onclose = () => { attempt++; stopMic(); };
 $('prev').onclick = () => turnMonth(-1);
 $('next').onclick = () => turnMonth(1);
 document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => b.closest('dialog').close(); });
 
 render();
-allStickers().then((saved) => { stickers = saved; render(); }).catch((error) => {
+allStickers().then((saved) => { stickers = saved; render(); document.dispatchEvent(new Event('loaded')); }).catch((error) => {
   console.error(error);
   $('count').textContent = 'Your stickers didn’t load. Refresh to try again.';
 });

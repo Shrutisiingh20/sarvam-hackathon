@@ -4,8 +4,8 @@ const RED = '#d92b25';
 export const SEAL_ANGLE = -0.2;
 
 // A round ink seal with the activity and time, centred on 0,0.
-export function drawSeal(ctx, r, label, time) {
-  ctx.fillStyle = RED;
+export function drawSeal(ctx, r, label, time, ink = RED) {
+  ctx.fillStyle = ink;
   ctx.beginPath();
   for (let i = 0; i < 48; i++) {
     const a = (i / 48) * Math.PI * 2, d = i % 2 ? r : r * 0.94;
@@ -91,4 +91,34 @@ export function drawPeel(ctx, image, amount) {
   ctx.shadowOffsetX = -4;
   ctx.drawImage(flap, -mx, -my);
   ctx.restore();
+}
+
+export function drawMoon() {
+  const canvas = makeCanvas(320, 320);
+  const ctx = canvas.getContext('2d');
+  const moon = new Path2D('M190 40A122 122 0 1 0 282 216A104 104 0 0 1 190 40Z');
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 34;
+  ctx.strokeStyle = '#fff';
+  ctx.stroke(moon);
+  ctx.fillStyle = '#ffd23f';
+  ctx.fill(moon);
+  ctx.strokeStyle = '#14213d';
+  ctx.lineWidth = 7;
+  ctx.lineCap = 'round';
+  ctx.stroke(new Path2D('M88 170q14 14 28 0M138 190q14 14 28 0M112 222q12 8 24 2'));
+  return canvas;
+}
+
+// A beaten snack's badge, or the smug one it leaves behind.
+export function drawBadge(name, won) {
+  const canvas = makeCanvas(320, 320);
+  const ctx = canvas.getContext('2d');
+  ctx.translate(160, 160);
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(0, 0, 156, 0, Math.PI * 2);
+  ctx.fill();
+  drawSeal(ctx, 142, name.toUpperCase(), won ? 'CONFESSED' : 'GOT AWAY', won ? '#1c6d5b' : '#14213d');
+  return canvas;
 }
