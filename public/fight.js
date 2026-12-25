@@ -1,4 +1,5 @@
 import { $, addSticker, asJpeg, readPhoto } from './app.js';
+import { arena } from './arena.js';
 import { post, request, toast } from './net.js';
 import { SNACKS } from './snacks.js';
 import { RINGMASTER } from './ringmaster.js';
@@ -27,6 +28,7 @@ function choose() {
   bout++;
   hush();
   stopMic();
+  arena.clear();
   const file = el('input', { type: 'file', accept: 'image/*', hidden: true });
   file.onchange = () => { if (file.files[0]) scan(file.files[0]); };
   $('ring').replaceChildren(
@@ -58,7 +60,7 @@ async function scan(file) {
         const name = (result.label.product_name || 'Mystery snack').slice(0, 60);
         const id = `scan:${name.toLowerCase()}`;
         const sum = [...id].reduce((n, c) => n + c.charCodeAt(0), 0);
-        fight({ id, name, style: STYLES[sum % STYLES.length], label: result.label });
+        fight({ id, name, style: STYLES[sum % STYLES.length], label: result.label, photo });
         return;
       }
       if (Date.now() > until) throw new Error('That took too long. Try the photo again.');
@@ -93,7 +95,19 @@ async function fight(snack) {
     el('button', { className: 'link', textContent: 'Leave the ring', onclick: choose }));
 
   const says = (who, words) => { speaker.textContent = who; line.textContent = words; };
-  const ringmaster = async (id) => { says('Ringmaster', RINGMASTER[id]); await playFile(`audio/${id}.mp3`); };
+  const ringmaster = async (id) => {
+    says('Ringmaster', RINGMASTER[id]);
+    arena.speak('owl');
+    if (id !== 'win' && id !== 'lose') arena.announce();
+    await playFile(`audio/${id}.mp3`);
+    if (!gone()) arena.speak(null);
+  };
+  const snackSays = async (words, audio) => {
+    says(title.textContent, words);
+    arena.speak('snack');
+    await playBase64(audio);
+    if (!gone()) arena.speak(null);
+  };
 
   let entrance;
   try {
@@ -108,8 +122,8 @@ async function fight(snack) {
   if (gone()) return;
   const { nickname, secrets } = entrance;
   title.textContent = nickname;
-  says(nickname, entrance.line);
-  await playBase64(entrance.audio);
+  arena.enter(snack);
+  await snackSays(entrance.line, entrance.audio);
 
   let confessed = [];
   const history = [];
@@ -151,11 +165,11 @@ async function fight(snack) {
     const answer = await ask();
     if (gone()) return;
     form.hidden = true;
+    if (answer.confessed.length > confessed.length) arena.hit();
     confessed = answer.confessed;
     history.push({ question: answer.question, line: answer.line });
     showScore(round);
-    says(nickname, answer.line);
-    await playBase64(answer.audio);
+    await snackSays(answer.line, answer.audio);
     if (gone()) return;
     if (confessed.length >= TO_WIN) break;
     if (!answer.audio) await new Promise((done) => setTimeout(done, 3000));
@@ -183,6 +197,7 @@ async function fight(snack) {
   report.append(el('h2', { textContent: 'So, what now?' }), el('div', { className: 'extras' },
     ...['Eat it', 'Share it', 'Walk away'].map((d) => el('button', { className: 'secondary', textContent: d, onclick: () => decide(d) }))));
   form.replaceWith(report);
+  arena.finish(won);
   await ringmaster(won ? 'win' : 'lose');
 }
 
