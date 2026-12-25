@@ -3,7 +3,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js';
 
 export const COLOURS = {
-  fur: '#dd8a2c', furDark: '#a9551c', cream: '#fff0d2', blush: '#f58f74',
+  fur: '#dd8a2c', furDark: '#a9551c', cream: '#fff6e0', lid: '#eebf84', blush: '#f58f74',
   glove: '#d92b25', cuff: '#fff6e6', beak: '#33263a', mouth: '#5b1626', tongue: '#f0766f',
   feet: '#33263a', iris: '#ffbe2e', light: '#fff1d6', shade: '#6d5c9c', moon: '#cfe6ff',
 };
@@ -16,8 +16,8 @@ const smooth = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
 const VIEWS = {
   full: { middle: 0.5, tall: 1.85, wide: 1.72, eyes: 0.36, hair: 1 },
   peek: { middle: 1.35, tall: 1.15, wide: 1.7, eyes: 0.62, hair: 1 },
-  walk: { middle: 0.6, tall: 1.8, wide: 1.6, eyes: 0.4, hair: 0.5 }, // small on screen, so fewer, thicker hairs
-  ring: { middle: 0.62, tall: 1.9, wide: 2.6, eyes: 0.42, hair: 0.7, home: -1.05, hat: true }, // leaves room for a snack
+  walk: { middle: 0.6, tall: 1.8, wide: 1.6, eyes: 0.4, hair: 0.5, fur: 0.65 }, // small on screen, so fewer, thicker hairs
+  ring: { middle: 0.62, tall: 1.9, wide: 2.78, eyes: 0.42, hair: 0.7, home: -1.05, hat: true }, // leaves room for a snack
 };
 const EYE = vec(0.343, 0.103, 0.934).normalize();
 
@@ -66,7 +66,9 @@ const furVertex = /* glsl */ `
   varying vec3 vNormalWorld;
   varying vec3 vWorld;
   varying float vLayer;
+  varying float vFur;
   void main() {
+    vFur = aFur;
     vDirection = aDirection;
     vLayer = aLayer;
     vNormalWorld = normalize(mat3(modelMatrix) * normal);
@@ -88,6 +90,7 @@ const furFragment = /* glsl */ `
   varying vec3 vNormalWorld;
   varying vec3 vWorld;
   varying float vLayer;
+  varying float vFur;
 
   vec3 random3(vec3 p) {
     p = fract(p * vec3(0.1031, 0.1030, 0.0973));
@@ -140,7 +143,10 @@ const furFragment = /* glsl */ `
     vec3 n = normalize(vNormalWorld);
     vec3 toEye = normalize(cameraPosition - vWorld);
     float lit = pow(max(0.0, dot(n, normalize(vec3(-0.45, 0.75, 0.65))) * 0.5 + 0.5), 1.4);
-    vec3 colour = pattern(d) * mix(0.45, 1.12, vLayer) * mix(0.88, 1.12, chance.z);
+    // Short fur has light roots and even colour, or the skin under it looks woven.
+    float deep = smoothstep(0.05, 0.12, vFur);
+    float vary = mix(0.05, 0.12, deep) * step(0.001, vLayer);
+    vec3 colour = pattern(d) * mix(mix(0.9, 0.45, deep), 1.12, vLayer) * (1.0 + vary * (chance.z * 2.0 - 1.0));
     colour *= mix(uShade, uLight * 1.15, lit);
     colour += uMoon * 0.35 * vLayer * pow(1.0 - max(dot(n, toEye), 0.0), 3.0) * smoothstep(-0.4, 0.6, n.x + n.y);
     gl_FragColor = vec4(colour, 1.0);
@@ -157,7 +163,7 @@ export function createOwl(canvas, viewName = 'full') {
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
   const small = matchMedia('(pointer: coarse)').matches;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const layers = small ? 18 : 28;
+  const layers = Math.round((small ? 16 : 22) * (view.fur ?? 1));
 
   scene.add(new THREE.HemisphereLight('#fff3dc', '#5a4a86', 1.7));
   const key = new THREE.DirectionalLight('#fff1d6', 2.4);
@@ -180,7 +186,8 @@ export function createOwl(canvas, viewName = 'full') {
     return g;
   };
   const furry = (parent, part, density, shape, furLength) => {
-    const geometry = blob(shape, furLength);
+    const big = density > 30; // the head and body; ears and wings need less detail
+    const geometry = blob(shape, furLength, big ? 48 : 24, big ? 32 : 18);
     geometry.setAttribute('aLayer', new THREE.InstancedBufferAttribute(
       Float32Array.from({ length: layers }, (_, i) => i / (layers - 1)), 1));
     geometry.instanceCount = layers;
@@ -214,7 +221,7 @@ export function createOwl(canvas, viewName = 'full') {
   const head = group(neck, 0, 0.45, 0);
   const skull = furry(head, 1, 40, (d) => vec(d.x * 1.02 * (1 - 0.06 * d.y), d.y * 0.78, d.z * 0.86), (d) => {
     const away = vec(abs(d.x), d.y, d.z).distanceTo(EYE);
-    return 0.02 + 0.03 * smooth(0.25, 0.4, away) + 0.08 * smooth(0.45, 0.75, away);
+    return 0.025 + 0.045 * smooth(0.25, 0.4, away) + 0.06 * smooth(0.45, 0.75, away);
   });
 
   const ears = [-1, 1].map((s) => {
@@ -228,7 +235,7 @@ export function createOwl(canvas, viewName = 'full') {
   });
 
   const white = shiny('#ffffff', 0.12), black = shiny('#17101c', 0.1);
-  const lidPaint = new THREE.MeshStandardMaterial({ color: COLOURS.fur, roughness: 0.9, side: THREE.DoubleSide });
+  const lidPaint = new THREE.MeshStandardMaterial({ color: COLOURS.lid, roughness: 0.9, side: THREE.DoubleSide });
   const cap = (r, angle) => new THREE.SphereGeometry(r, 40, 20, 0, PI * 2, 0, angle).rotateX(PI / 2);
   const eyes = [-1, 1].map((s) => {
     const socket = group(head, s * 0.35, 0.08, 0.68);
@@ -241,8 +248,14 @@ export function createOwl(canvas, viewName = 'full') {
     solid(shine, ball(0.05), glint, -0.07, 0.11, 0.245);
     solid(shine, ball(0.022), glint, 0.08, -0.07, 0.258);
     const lid = solid(socket, new THREE.SphereGeometry(0.292, 32, 16, 0, PI * 2, 0, PI / 2), lidPaint);
+    // A curved line of lashes, shown when the eye is shut.
+    const curve = new THREE.CatmullRomCurve3([-0.9, -0.45, 0, 0.45, 0.9].map((a) => {
+      const drop = -0.1 - 0.32 * cos(a * 1.5);
+      return vec(sin(a) * cos(drop), sin(drop), cos(a) * cos(drop)).multiplyScalar(0.296);
+    }));
+    const lashes = solid(socket, new THREE.TubeGeometry(curve, 24, 0.014, 8), black);
     const brow = solid(head, new THREE.CapsuleGeometry(0.036, 0.17, 6, 12).rotateZ(PI / 2), shiny('beak', 0.8), s * 0.37, 0.45, 0.76);
-    return { s, eyeball, shine, lid, brow };
+    return { s, eyeball, shine, lid, lashes, brow };
   });
 
   solid(head, blob((d) => {
@@ -318,7 +331,7 @@ export function createOwl(canvas, viewName = 'full') {
       lookY = (Math.random() - 0.5) * 0.7;
       nextGlance = time + 1.5 + Math.random() * 3;
     }
-    pose.sleep = near(pose.sleep, asleep ? 1 : 0, 4, dt);
+    pose.sleep = near(pose.sleep, asleep ? 1 : 0, asleep ? 4 : 14, dt);
     const awake = 1 - pose.sleep;
     pose.lookX = near(pose.lookX, lookX * awake, 9, dt);
     pose.lookY = near(pose.lookY, lookY * awake, 9, dt);
@@ -360,9 +373,10 @@ export function createOwl(canvas, viewName = 'full') {
       ear.rotation.z = -side * (0.5 + pose.sleep * 0.35 - pose.mouth * 0.12 + hop * 2);
     });
 
-    eyes.forEach(({ s: side, eyeball, shine, lid: cover, brow }) => {
+    eyes.forEach(({ s: side, eyeball, shine, lid: cover, lashes, brow }) => {
       eyeball.rotation.set(-pose.lookY * 0.32, pose.lookX * 0.4, 0);
       cover.rotation.x = lid;
+      lashes.visible = lid > 0.95;
       shine.visible = lid < -0.45; // the lid would cover it
       brow.position.y = 0.45 + pose.mouth * 0.05 + (waving || cheering || s < 1 ? 0.05 : 0) - pose.sleep * 0.03;
       brow.rotation.z = -side * (0.16 + pose.sleep * 0.15);

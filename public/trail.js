@@ -82,7 +82,7 @@ export function drawTrail() {
     <ellipse cx="60" cy="112" rx="42" ry="17" fill="#8ccbe6"/><path d="M38 108q9-5 18 0M62 116q8-4 16 0" stroke="#fff" stroke-width="2" opacity=".8"/>
     ${tree(305, 90, 1.1)}${tree(334, 112, 0.8)}${tree(32, 190, 0.9)}${tree(322, 275, 0.8, '#3d8058')}
 
-    <circle cx="58" cy="318" r="21" fill="#ffeeb8"/><circle cx="67" cy="311" r="19" fill="#1f5262"/>
+    <path d="M62 297A21 21 0 1 0 79 325 18 18 0 0 1 62 297Z" fill="#ffeeb8"/>
     ${star(112, 316)}${star(20, 372, 1.3)}${star(150, 338, 1.2)}${star(338, 352)}${star(300, 372, 1.2)}${star(26, 446)}${star(330, 455, 1.8)}${star(150, 470, 1.3)}
     <g transform="translate(318 415) rotate(-12)">
       <path d="M-28 0H28" stroke="#dfe7ec" stroke-width="4"/>
@@ -94,8 +94,10 @@ export function drawTrail() {
       <path d="M-14 8-6-9H11L17 8M-6-9 2 8H-14M2 8 11-9M8-15H15L11-9M-10-14H-2"/>
     </g>
     <g transform="translate(328 545)">
-      <path d="M-10-24H10L24-10V10L10 24H-10L-24 10V-10Z" fill="#d92b25" stroke="#fff0d2" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M-12-12 12 12M12-12-12 12" stroke="#fff0d2" stroke-width="3"/>
+      <ellipse cy="21" rx="30" ry="5" fill="#0b2b2a" opacity=".25"/>
+      <path d="M-11-2H11L26 6V12L11 20H-11L-26 12V6Z" fill="#fff0d2"/><path d="M-26 12-11 20H11L26 12V17L11 25H-11L-26 17Z" fill="#d92b25"/>
+      <path d="M-26-16-11-24H11L26-16M-26-5-11-13H11L26-5" stroke="#fff0d2" stroke-width="2"/>
+      <path d="M-26 8V-18M-11-1V-26M11-1V-26M26 8V-18" stroke="#d92b25" stroke-width="4"/>
     </g>
     ${tree(30, 700, 0.9, '#5d7f5c')}${tree(336, 800, 1, '#b0813f')}${tree(28, 850, 1.1, '#b0813f')}${tree(326, 965, 0.9, '#8d9a45')}
     <g transform="translate(66 960)">

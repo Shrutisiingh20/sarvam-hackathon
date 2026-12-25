@@ -106,6 +106,7 @@ async function fight(snack) {
     says(title.textContent, words);
     arena.speak('snack');
     await playBase64(audio);
+    if (!audio) await new Promise((done) => setTimeout(done, 3000)); // time to read it
     if (!gone()) arena.speak(null);
   };
 
@@ -172,7 +173,6 @@ async function fight(snack) {
     await snackSays(answer.line, answer.audio);
     if (gone()) return;
     if (confessed.length >= TO_WIN) break;
-    if (!answer.audio) await new Promise((done) => setTimeout(done, 3000));
   }
   if (gone()) return;
 
