@@ -1,28 +1,22 @@
-import type { Lang } from './languages';
 import type { Turn } from '@/lib/game/interactions';
-/** Scripted chai order for when no Sarvam key is available. Always shown as "Demo mode". */
-type Step = { say: string; roman: string; en: string; hi: string; phrase: string; phraseRoman: string; words: [string, string, string][] };
-const SCRIPT: Partial<Record<Lang, Step[]>> = {
-  'hi-IN': [
-    { say: 'ज़रूर! चीनी कितनी डालूँ?', roman: 'Zaroor! Cheeni kitni daaloon?', en: 'Sure! How much sugar?', hi: 'ज़रूर! चीनी कितनी डालूँ?', phrase: 'मुझे एक चाय चाहिए।', phraseRoman: 'Mujhe ek chai chahiye.', words: [['चीनी', 'cheeni', 'sugar'], ['कितनी', 'kitni', 'how much']] },
-    { say: 'ठीक है! यह लीजिए, दस रुपये।', roman: 'Theek hai! Yeh leejiye, das rupaye.', en: 'All right! Here you go, ten rupees.', hi: 'ठीक है! यह लीजिए, दस रुपये।', phrase: 'चीनी कम डालिए।', phraseRoman: 'Cheeni kam daaliye.', words: [['कम', 'kam', 'less'], ['दस', 'das', 'ten']] },
-  ],
-  'kn-IN': [
-    { say: 'ಖಂಡಿತ! ಸಕ್ಕರೆ ಎಷ್ಟು ಹಾಕಲಿ?', roman: 'Khandita! Sakkare eshtu haakali?', en: 'Sure! How much sugar?', hi: 'ज़रूर! चीनी कितनी डालूँ?', phrase: 'ನನಗೆ ಒಂದು ಚಹಾ ಬೇಕು.', phraseRoman: 'Nanage ondu chaha beku.', words: [['ಸಕ್ಕರೆ', 'sakkare', 'sugar'], ['ಎಷ್ಟು', 'eshtu', 'how much']] },
-    { say: 'ಸರಿ! ತಗೊಳ್ಳಿ, ಹತ್ತು ರೂಪಾಯಿ.', roman: 'Sari! Tagolli, hattu roopaayi.', en: 'All right! Here you go, ten rupees.', hi: 'ठीक है! यह लीजिए, दस रुपये।', phrase: 'ಸಕ್ಕರೆ ಕಡಿಮೆ ಹಾಕಿ.', phraseRoman: 'Sakkare kadime haaki.', words: [['ಕಡಿಮೆ', 'kadime', 'less'], ['ಹತ್ತು', 'hattu', 'ten']] },
-  ],
-};
-const TEA = /chai|chaha|\btea\b|चाय|ಚಹಾ|ಚಾಯ್|ಟೀ/i;
-// Raju won't pour until the order is tried in the language being learned.
-const TRY: Partial<Record<Lang, { own: RegExp; step: Step }>> = {
-  'hi-IN': { own: /[\u0900-\u097F]|\b(mujhe|chahiye|ek|dijiye|dena|do)\b/i, step: { ...SCRIPT['hi-IN']![0], say: 'हिन्दी में बोलिए, फिर चाय पक्की!', roman: 'Hindi mein boliye, phir chai pakki!', en: 'Say it in Hindi, then the chai is yours!', hi: 'हिन्दी में बोलिए, फिर चाय पक्की!', words: [['बोलिए', 'boliye', 'say']] } },
-  'kn-IN': { own: /[\u0C80-\u0CFF]|\b(nanage|ondu|beku|kodi|chaha)\b/i, step: { ...SCRIPT['kn-IN']![0], say: 'ಕನ್ನಡದಲ್ಲಿ ಹೇಳಿ, ಚಹಾ ಕೊಡ್ತೀನಿ!', roman: 'Kannadadalli heli, chaha kodtini!', en: 'Say it in Kannada and I’ll give you chai!', hi: 'कन्नड़ में बोलिए, फिर चाय दूँगा!', words: [['ಹೇಳಿ', 'heli', 'say']] } },
-};
-export const demoReady = (l: Lang) => !!SCRIPT[l];
-export const demoOrdered = (l: Lang, keeperSaid: string[]) => keeperSaid.includes(SCRIPT[l]?.[0].say ?? '');
-export function demoTurn(said: string, learning: Lang, comfortable: Lang, ordered: boolean): Turn | null {
-  const steps = SCRIPT[learning]; if (!steps) return null;
-  const tea = said.match(TEA), own = TRY[learning]!.own.test(said); if (!ordered && !tea) return null; const s = ordered ? steps[1] : own ? steps[0] : TRY[learning]!.step;
-  return { spoken_response: s.say, romanised: s.roman, translation: comfortable === 'hi-IN' ? s.hi : s.en, pronunciation_help: { phrase: s.phrase, romanised: s.phraseRoman }, correction: '', conversation_status: ordered ? 'finished' : 'ongoing',
-    mission_progress: { intents: tea && !ordered ? ['order'] : ['customise'], item: 'plain_chai', colour: '', quote: tea?.[0] ?? '', used_learning_language: own, agreed_price: null, judged: {} }, vocabulary: s.words.map(([word, romanised, meaning]) => ({ word, romanised, meaning })) };
+import type { TalkId } from './cast';
+import type { Lang } from './languages';
+/** Short scripted chats for when Sarvam can't be reached, so the whole story can still be played. Always shown as "Demo mode". */
+type Line = [string, string];
+type Book = Record<Lang, Record<string, [Line, Line, Line, Line]>>;
+let book: Book | null = null;
+export type Scene = { key: string; open: Line; say: Line; reply: Line; word: Line; meaning: { open: string; say: string; reply: string; word: string } };
+/** What to talk about, in order: someone's problem, the next mission, then a little small talk. */
+export async function scenes(who: TalkId, keys: (string | undefined)[], learning: Lang, comfortable: Lang): Promise<Scene[]> {
+  book ??= (await import('./offline.json')).default as unknown as Book;
+  return [...keys, who].flatMap((key) => { const a = key && book![learning][key], b = key && book![comfortable][key]; return a && b ? [{ key, open: a[0], say: a[1], reply: a[2], word: a[3], meaning: { open: b[0][0], say: b[1][0], reply: b[2][0], word: b[3][0] } }] : []; });
 }
+const words = (s: string) => new Set(s.toLowerCase().replace(/[.,!?।'"’]/g, ' ').split(/\s+/).filter(Boolean));
+/** Close enough to the line on offer, in its own script or in Latin letters. */
+export function matches(said: string, s: Scene) { const a = words(said); return [s.say[0], s.say[1]].some((x) => { const b = words(x); return b.size > 0 && [...b].filter((w) => a.has(w)).length / b.size >= 0.5; }); }
+export function demoTurn(s: Scene, next: Scene | undefined): Turn {
+  return { spoken_response: s.reply[0], romanised: s.reply[1], translation: s.meaning.reply, slip: false, correction: '', pronunciation_help: { phrase: s.say[0], romanised: s.say[1] }, conversation_status: next ? 'ongoing' : 'finished', remember: '',
+    vocabulary: [{ word: s.word[0], romanised: s.word[1], meaning: s.meaning.word }], suggestions: next ? [offer(next)] : [],
+    mission_progress: { intents: [], item: '', colour: '', quote: '', used_learning_language: true, agreed_price: null, judged: {} } };
+}
+export const offer = (s: Scene) => ({ say: s.say[0], romanised: s.say[1], meaning: s.meaning.say });

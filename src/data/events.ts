@@ -1,0 +1,13 @@
+import type { TalkId } from './cast';
+/** Little problems that pop up around the bazaar. `ask` is the yes/no question Prism answers; `scene` tells the character what's going on. */
+export type Event = { id: string; who: TalkId; title: string; goal: string; scene: string; ask: string };
+export const EVENTS: Event[] = [
+  { id: 'lost_sara', who: 'sara', title: 'Sara is lost', goal: 'Tell her where Raju’s chai cart is.', scene: 'You are lost and want to find Raju\'s chai cart. Ask where it is. Once the visitor gives any direction, thank them happily.', ask: 'Is the visitor telling someone where the chai (tea) cart is, or giving directions to it?' },
+  { id: 'kite_chintu', who: 'chintu', title: 'Chintu lost his kite', goal: 'Ask him what colour it is.', scene: 'Your kite flew away and you are sad. It is green with a yellow tail. Say only that it is lost until the visitor asks about its colour.', ask: 'Is the visitor asking what colour the kite is, or what it looks like?' },
+  { id: 'dinner_kamala', who: 'kamala', title: 'Kamala can’t decide', goal: 'Suggest a vegetable for her dinner.', scene: 'You cannot decide which vegetable to cook tonight. Ask the visitor to suggest one, then react to it.', ask: 'Is the visitor suggesting a vegetable or a dish to cook?' },
+  { id: 'letter_anil', who: 'anil', title: 'Anil has a letter for Imran', goal: 'Tell him where the cloth shop is.', scene: 'You have an urgent letter for Imran and have forgotten where his cloth shop is. Ask the visitor.', ask: 'Is the visitor telling someone where the cloth shop is, or giving directions to it?' },
+  { id: 'gift_meera', who: 'meera', title: 'Meera needs a gift idea', goal: 'Suggest something from the bazaar for her students.', scene: 'You need a small gift for your students and have no ideas. Ask the visitor for a suggestion, then react to it.', ask: 'Is the visitor suggesting something to buy or give as a gift?' },
+  { id: 'company_dadu', who: 'dadu', title: 'Dadu would like some company', goal: 'Ask him how he is today.', scene: 'You are a little lonely today and happy that someone stopped.', ask: 'Is the visitor asking how the other person is, or how they are feeling?' },
+  { id: 'burnt_gopal', who: 'mithai', title: 'Gopal burnt his laddus', goal: 'Say something kind to cheer him up.', scene: 'You have just burnt a whole tray of laddus and are upset. Cheer up when the visitor is kind.', ask: 'Is the visitor saying something kind, comforting or encouraging?' },
+  { id: 'busy_raju', who: 'chai', title: 'Raju is run off his feet', goal: 'Offer to help him.', scene: 'There is a rush and you are exhausted. Say so. Be touched if the visitor offers help.', ask: 'Is the visitor offering to help?' },
+];

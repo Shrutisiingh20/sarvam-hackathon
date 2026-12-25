@@ -1,14 +1,26 @@
 'use client';
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { PLAYER } from '@/data/characters';
+import { isShop, type TalkId } from '@/data/cast';
+import { KEEPERS, PLAYER } from '@/data/characters';
+import { THINGS } from '@/data/objects';
 import { SHOPS, shop } from '@/data/shops';
+import { climb } from '@/lib/game/climb';
 import { Human } from '@/lib/world/human';
-import { pushOut } from '@/lib/world/layout';
+import { pushOut, STAIRS } from '@/lib/world/layout';
 import { step, tick } from '@/lib/audio/sounds';
-import { live, useGame, useProgress } from '@/store/gameStore';
+import { live, useGame } from '@/store/gameStore';
 
 const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? '');
+
+const busy = (g: ReturnType<typeof useGame.getState>) => !!(g.talking || g.panel || g.recap || g.moving || !g.entered);
+/** Whoever you're standing closest to. A shopkeeper wins unless you're clearly beside someone else. */
+function whoIsNear(): TalkId | null {
+  let best: TalkId | null = null, score = 1;
+  for (const s of SHOPS) { if (s.floor !== live.floor) continue; const d = Math.hypot(live.x - s.at[0], live.z - s.at[1]) / s.reach; if (d < score) { score = d; best = s.id; } }
+  if (best) score *= 0.6; if (!live.floor) for (const [id, w] of Object.entries(live.people)) { const d = Math.hypot(live.x - w.x, live.z - w.z) / 1.75; if (d < score) { score = d; best = id as TalkId; } }
+  return best;
+}
 
 export function Player() {
   const me = useMemo(() => new Human(PLAYER, 3), []), stride = useRef(0);
@@ -18,8 +30,8 @@ export function Player() {
       live.keys[e.code] = true;
       if (e.code.startsWith('Arrow')) e.preventDefault();
       const g = useGame.getState();
-      if (e.code !== 'KeyE' || e.repeat || g.talking || g.panel || !g.entered) return;
-      if (g.rooftop) g.set({ rooftop: false }); else if (g.near) { e.preventDefault(); tick(); g.set({ talking: g.near }); } else if (g.stairs && useProgress.getState().done.length >= 3) g.set({ rooftop: true });
+      if (e.code !== 'KeyE' || e.repeat || busy(g)) return;
+      if (g.near) { e.preventDefault(); tick(); g.set({ talking: g.near, looking: null }); } else if (g.stairs) climb(); else if (g.thing) g.set({ looking: g.looking ? null : g.thing });
     };
     const up = (e: KeyboardEvent) => { live.keys[e.code] = false; };
     const clear = () => { live.keys = {}; };
@@ -29,7 +41,7 @@ export function Player() {
   useFrame((s, delta) => {
     const dt = Math.min(delta, 0.05), g = useGame.getState(), k = live.keys;
     let mx = 0, mz = 0;
-    if (!g.talking && !g.panel && !g.rooftop && g.entered) {
+    if (!busy(g)) {
       mx = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0) + live.stick.x;
       mz = (k.KeyS || k.ArrowDown ? 1 : 0) - (k.KeyW || k.ArrowUp ? 1 : 0) + live.stick.y;
     }
@@ -37,18 +49,19 @@ export function Player() {
     let turn = live.heading;
     if (len > 0.08) {
       const n = Math.max(1, len), c = Math.cos(live.yaw), q = Math.sin(live.yaw), wx = (mx * c + mz * q) / n, wz = (-mx * q + mz * c) / n;
-      [live.x, live.z] = pushOut(live.x + wx * v * dt, live.z + wz * v * dt, 0.34);
+      [live.x, live.z] = pushOut(live.x + wx * v * dt, live.z + wz * v * dt, 0.34, live.floor);
       turn = Math.atan2(wx, wz); me.pose = 'walk'; me.speed = v * Math.min(1, len); if ((stride.current += me.speed * dt) > 1.05) { stride.current = 0; step(); }
-    } else if (g.talking) {
-      const sh = shop(g.talking), e = 1 - Math.exp(-dt * 4); live.x += (sh.stand[0] - live.x) * e; live.z += (sh.stand[1] - live.z) * e;
-      const [kx, , kz] = g.talking === 'chai' ? [-4.3, 0, 3.5] : g.talking === 'sabzi' ? [4.6, 0, -9] : [-1.55, 0, -33.7];
-      turn = Math.atan2(kx - live.x, kz - live.z); me.pose = Math.hypot(sh.stand[0] - live.x, sh.stand[1] - live.z) > 0.15 ? 'walk' : 'idle'; me.speed = 1.5;
+    } else if (g.talking && isShop(g.talking)) {
+      const [sx, sz] = shop(g.talking).stand, e = 1 - Math.exp(-dt * 4); live.x += (sx - live.x) * e; live.z += (sz - live.z) * e;
+      const [kx, , kz] = KEEPERS[g.talking].p; turn = Math.atan2(kx - live.x, kz - live.z); me.pose = Math.hypot(sx - live.x, sz - live.z) > 0.15 ? 'walk' : 'idle'; me.speed = 1.5;
+    } else if (g.talking) { const w = live.people[g.talking]; turn = Math.atan2(w.x - live.x, w.z - live.z); me.pose = 'idle';
     } else me.pose = 'idle';
     const d = Math.atan2(Math.sin(turn - live.heading), Math.cos(turn - live.heading)); live.heading += d * (1 - Math.exp(-dt * 11));
-    me.group.position.set(live.x, 0, live.z); me.group.rotation.y = live.heading; me.update(s.clock.elapsedTime, dt);
-    const near = SHOPS.find((sh) => Math.hypot(live.x - sh.at[0], live.z - sh.at[1]) < sh.reach)?.id ?? null;
-    if (near !== g.near) g.set({ near });
-    const stairs = Math.hypot(live.x - 4.7, live.z + 16.4) < 1.7; if (stairs !== g.stairs) g.set({ stairs });
+    me.group.position.set(live.x, live.y, live.z); me.group.rotation.y = live.heading; me.update(s.clock.elapsedTime, dt);
+    if (g.talking || g.moving) return;
+    const near = whoIsNear(); if (near !== g.near) g.set({ near });
+    const [ax, az] = (live.floor ? STAIRS.roof : STAIRS.lane).at, stairs = Math.hypot(live.x - ax, live.z - az) < 1.6; if (stairs !== g.stairs) g.set({ stairs });
+    const thing = THINGS.find((t) => t.floor === live.floor && Math.hypot(live.x - t.at[0], live.z - t.at[1]) < t.reach)?.id ?? null; if (thing !== g.thing) g.set({ thing, looking: null });
   });
   return <primitive object={me.group} />;
 }

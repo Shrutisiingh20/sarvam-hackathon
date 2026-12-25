@@ -6,11 +6,15 @@ Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track.
 
 ## What you can do
 
-- **Order chai** from Raju, **ask prices and bargain** with Lakshmi, and **find a red saree** at Imran's shop.
-- Speak or type in the language you're learning, your own language, or a mix.
-- See each reply in its own script, in Latin letters and in your language.
-- Hear how a local would say your line, slowly.
-- Earn XP, coins and stamps in your Language Passport. Three missions open the rooftop.
+- **Talk to 14 people.** Order chai from Raju, bargain with Lakshmi, find a red saree at Imran's, or chat with the postman, a lost traveller and others in the lane.
+- Speak or type in the language you're learning, your own language, or a mix. Your words appear as you speak.
+- **Never get stuck:** each reply comes with things you could say next. Hear one slowly, or tap to say it.
+- Hear how a local would say your line, in their voice or, if you allow it, **in your own**.
+- Show Lakshmi a photo of your **shopping list**.
+- Follow a **festival story** that ends on the rooftop at night, with lanterns and fireworks.
+- Become a regular, a friend, then family. People **remember** what you tell them.
+- Help when someone has a problem, and stop to look at nine things around the bazaar.
+- Every chat ends with a short recap, and new words go into your **wordbook**.
 
 **Languages:** Hindi, Kannada, Tamil, Telugu, Bengali, Marathi, Malayalam, Gujarati, Punjabi, Odia and English. Any one can be the language you know or the one you're learning.
 
@@ -21,8 +25,11 @@ Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track.
 | Saaras v4 (speech to text) | Hears you, including mixed languages | `src/lib/sarvam/speech.ts` |
 | Sarvam 105B (chat, strict JSON) | Plays the shopkeeper, and separately coaches your language | `src/lib/sarvam/llm.ts` |
 | Sarvam Prism (decisions) | Judges whether your words really attempted a mission | `src/lib/sarvam/prism.ts` |
-| Bulbul v3 (text to speech) | Gives each shopkeeper their own voice | `src/lib/sarvam/tts.ts` |
+| Saaras Dictate | Shows your words while you're still speaking | `src/lib/sarvam/speech.ts` |
+| Bulbul v3 (text to speech) | Gives each person their own voice | `src/lib/sarvam/tts.ts` |
 | Mayura v1 (translation) | Translates a word when you tap it | `src/lib/sarvam/language.ts` |
+| Voice cloning | Says the corrected line in your own voice, only if you allow it | `src/lib/sarvam/clone.ts` |
+| Document AI | Reads your shopping list from a photo | `src/lib/sarvam/list.ts` |
 
 ### How one turn works
 
@@ -47,12 +54,12 @@ For a production copy, run `npm run build`, then `npm start`.
 | Setting | Needed | Default |
 |---|---|---|
 | `SARVAM_API_KEY` | For live conversations | none |
-| `VISITOR_CALLS_PER_HOUR` | No | 240 |
+| `VISITOR_CALLS_PER_HOUR` | No | 480 |
 | `TOTAL_CALLS_PER_DAY` | No | 6000 |
 
 The key is only read on the server.
 
-**Demo mode:** with no key, the chai stall runs a short scripted chat in Hindi or Kannada. It is always labelled "Demo mode", has no voices, and you type instead of speaking.
+**Demo mode:** if Sarvam can't be reached because there's no key or no credit, the whole story can still be played in all 11 languages with short scripted chats. It is always labelled "Demo mode". It uses your browser's own voice where it has one, and you tap or type instead of speaking.
 
 ## Controls
 
@@ -61,7 +68,7 @@ The key is only read on the server.
 | Walk | W A S D or arrow keys, Shift to run | Round pad |
 | Look | Drag | Drag |
 | Zoom | Scroll | Pinch |
-| Talk | E | Tap the button |
+| Talk, look at something, take the stairs | E | Tap the button |
 | Leave | Esc | Leave |
 
 ## How it's built
@@ -72,12 +79,14 @@ Next.js, React Three Fiber, Zustand, Zod and Tailwind. The street, shops, people
 - `src/components/game/` runs the 3D scene, player and camera
 - `src/components/interface/` holds the panels
 - `src/lib/game/` holds missions and the rules for earning them
-- `src/app/api/` holds the four server routes
+- `src/app/api/` holds the server routes
+- `src/data/` holds the people, stock, events and scripted chats
 
 ## Limits
 
 - Progress is saved in your browser only.
 - Call limits are counted in the server's memory. They reset on restart and aren't shared between servers.
+- The object names and scripted chats have not been checked by native speakers yet.
 - A recording can be up to 25 seconds.
 - The language coach is AI and can be wrong.
 

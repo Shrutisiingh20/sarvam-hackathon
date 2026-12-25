@@ -2,14 +2,15 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { isShop } from '@/data/cast';
 import { shop } from '@/data/shops';
-import { blocksView } from '@/lib/world/layout';
+import { blocksView, roofBlocksView } from '@/lib/world/layout';
 import { live, useGame } from '@/store/gameStore';
 
 /** Follows behind the player; drag to look round, scroll or pinch to zoom. Moves in close when talking. */
 export function CameraController() {
   const { camera, gl, size, scene } = useThree();
-  const look = useRef(new THREE.Vector3(0, 1.5, 16)), dist = useRef(4.6), started = useRef(false);
+  const look = useRef(new THREE.Vector3(0, 1.5, 16)), dist = useRef(4.6), started = useRef(false), jumped = useRef(0);
   useEffect(() => { if (process.env.NODE_ENV === 'development') Object.assign(window, { stage: { gl, scene, camera } }); }, [gl, scene, camera]);
   useEffect(() => {
     const el = gl.domElement, fingers = new Map<number, [number, number]>(); let gap = 0;
@@ -27,16 +28,20 @@ export function CameraController() {
   }, [gl]);
   const want = useRef(new THREE.Vector3()), aim = useRef(new THREE.Vector3());
   useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05), { talking, rooftop } = useGame.getState();
-    if (talking) { const c = shop(talking).cam; want.current.set(...c.p); aim.current.set(...c.look); aim.current.y -= size.width < size.height ? 1 : 0.78; } // tilt down, so the shopkeeper sits above the panel
-    else if (rooftop) { const a = live.yaw * 0.6; want.current.set(8.4, 10.6 + live.pitch * 3, -15.5); aim.current.set(8.4 - Math.cos(a) * 10, 6.6, -15.5 - Math.sin(a) * 10 + 5); }
+    const dt = Math.min(delta, 0.05), { talking } = useGame.getState();
+    if (talking && !isShop(talking)) { // over the shoulder, on whichever side is clear
+      const w = live.people[talking], a = Math.atan2(live.x - w.x, live.z - w.z), head = (w.sit ? 1.12 : 1.6) * w.scale;
+      const spot = (t: number, d: number) => [w.x + Math.sin(a + t) * d, w.z + Math.cos(a + t) * d], side = [0.7, -0.7, 1.2, -1.2].find((t) => [0.9, 1.6, 2.4].every((d) => { const [x, z] = spot(t, d); return !blocksView(x, head + 0.2, z); })) ?? 0.7, [x, z] = spot(side, 2.5);
+      want.current.set(x, head + 0.25, z); aim.current.set(w.x, head - (size.width < size.height ? 0.85 : 0.62), w.z);
+    } else if (talking && isShop(talking)) { const c = shop(talking).cam; want.current.set(...c.p); aim.current.set(...c.look); aim.current.y -= size.width < size.height ? 1 : 0.78; } // tilt down, so the shopkeeper sits above the panel
     else {
-      const hx = live.x, hy = 1.62, hz = live.z, cp = Math.cos(live.pitch), dx = Math.sin(live.yaw) * cp, dy = Math.sin(live.pitch), dz = Math.cos(live.yaw) * cp;
-      let free = live.zoom; for (let d = 0.5; d <= live.zoom; d += 0.2) if (blocksView(hx + dx * d, hy + dy * d, hz + dz * d)) { free = Math.max(0.9, d - 0.3); break; }
+      const hx = live.x, hy = 1.62 + live.y, hz = live.z, cp = Math.cos(live.pitch), dx = Math.sin(live.yaw) * cp, dy = Math.sin(live.pitch), dz = Math.cos(live.yaw) * cp;
+      let free = live.zoom; for (let d = 0.5; d <= live.zoom; d += 0.2) if ((live.floor ? roofBlocksView : blocksView)(hx + dx * d, hy + dy * d, hz + dz * d)) { free = Math.max(0.9, d - 0.3); break; }
       dist.current += (free - dist.current) * (1 - Math.exp(-dt * (free < dist.current ? 14 : 4)));
-      const d = dist.current; want.current.set(hx + dx * d + Math.cos(live.yaw) * 0.35, Math.max(0.35, hy + dy * d), hz + dz * d - Math.sin(live.yaw) * 0.35); aim.current.set(hx + Math.cos(live.yaw) * 0.3, hy + 0.12, hz - Math.sin(live.yaw) * 0.3);
+      const d = dist.current; want.current.set(hx + dx * d + Math.cos(live.yaw) * 0.35, Math.max(live.y + 0.35, hy + dy * d), hz + dz * d - Math.sin(live.yaw) * 0.35); aim.current.set(hx + Math.cos(live.yaw) * 0.3, hy + 0.12, hz - Math.sin(live.yaw) * 0.3);
     }
-    const e = started.current ? 1 - Math.exp(-dt * (talking ? 3.2 : rooftop ? 1.6 : 9)) : 1; started.current = true;
+    if (jumped.current !== live.floor) { jumped.current = live.floor; started.current = false; } // no swooping between floors
+    const e = started.current ? 1 - Math.exp(-dt * (talking ? 3.2 : 9)) : 1; started.current = true;
     camera.position.lerp(want.current, e); look.current.lerp(aim.current, e); camera.lookAt(look.current);
   });
   return null;

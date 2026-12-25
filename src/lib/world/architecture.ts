@@ -3,8 +3,8 @@ import { arch, Kit, type V3 } from './kit';
 import { awning, bougainvillea, C, carpetRoll, folded, hangingCloth, lantern, planter, zigAwning } from './props';
 
 export type BuildingSpec = {
-  w: number; h: number; d?: number; color: string; trim?: string; ground: 'door' | 'shop' | 'shutter' | 'plain'; upper: ('window' | 'jharokha' | 'balcony' | 'none')[];
-  sign?: string[]; signColors?: [string, string]; awning?: [string, string]; zig?: string; vine?: boolean; parapet?: 'merlon' | 'flat' | 'dome'; goods?: 'pots' | 'cloth' | 'tins'; vertical?: string[];
+  w: number; h: number; d?: number; color: string; trim?: string; ground: 'door' | 'shop' | 'shutter' | 'plain' | 'stairs'; upper: ('window' | 'jharokha' | 'balcony' | 'none')[];
+  sign?: string[]; signColors?: [string, string]; awning?: [string, string]; zig?: string; vine?: boolean; parapet?: 'merlon' | 'flat' | 'dome'; goods?: 'pots' | 'cloth' | 'tins' | 'sweets'; terrace?: boolean; vertical?: string[];
 };
 
 export function archedOpening(k: Kit, x: number, y: number, w: number, h: number, frame: string, panel: string, o: { cusps?: number; door?: boolean; dark?: boolean } = {}) {
@@ -78,12 +78,20 @@ export function building(k: Kit, p: V3, ry: number, b: BuildingSpec) {
             const x = -sw / 2 + 0.3 + i * 0.3;
             if (b.goods === 'cloth') folded(k, [x, 0.87 + s * 0.52, 0.26], [C.teal, C.pink, C.mustard, C.magenta, C.cream, C.indigo], 4, 0.26, 0.22);
             else if (b.goods === 'pots') k.lathe('matte', [[0, 0], [0.06, 0], [0.11, 0.1], [0.06, 0.2], [0.08, 0.24], [0, 0.22]], [C.terracotta, C.teal, C.mustard, '#e8d0a0'][Math.floor(k.r() * 4)], [x, 0.87 + s * 0.52, 0.26], 1, 10);
+            else if (b.goods === 'sweets') { const c = ['#f0912e', '#f6e3bd', '#e8b93a', '#d9688a'][(i + s) % 4]; k.box('metal', 0.26, 0.02, 0.24, C.brass, [x, 0.89 + s * 0.52, 0.26]); for (let q = 0; q < 5; q++) k.ball('matte', 0.055, c, [x + (q < 4 ? (q % 2 ? 0.055 : -0.055) : 0), 0.95 + s * 0.52 + (q < 4 ? 0 : 0.075), 0.26 + (q < 4 ? (q < 2 ? 0.055 : -0.055) : 0)], undefined, 8); }
             else { k.cyl('glaze', 0.085, 0.085, 0.27, [C.red, C.mustard, C.tealDeep, C.cream, C.pink][Math.floor(k.r() * 5)], [x, 1.01 + s * 0.52, 0.26], undefined, 12); k.cyl('metal', 0.088, 0.088, 0.03, C.brass, [x, 1.16 + s * 0.52, 0.26], undefined, 12); }
           }
         }
         k.box('wood', sw, 0.72, 0.62, '#a5643f', [0, 0.36, 0.5]); k.box('wood', sw + 0.14, 0.07, 0.76, C.wood, [0, 0.75, 0.5]);
+        if (b.goods === 'sweets') for (let t = 0; t < 5; t++) { const x = -sw / 2 + 0.6 + (t * (sw - 1.2)) / 4, c = ['#f0912e', '#e8b93a', '#f6e3bd', '#d9688a', '#7f9a3c'][t]; k.cyl('metal', 0.36, 0.33, 0.05, C.brass, [x, 0.81, 0.5], undefined, 20); for (let r = 0; r < 3; r++) for (let q = 0; q < 9 - r * 3; q++) { const a = (q / (9 - r * 3)) * 6.283, d = 0.24 - r * 0.085; k.ball('matte', 0.07, c, [x + Math.cos(a) * d, 0.89 + r * 0.1, 0.5 + Math.sin(a) * d], undefined, 8); } }
         if (b.goods === 'cloth') for (let i = 0; i < 3; i++) carpetRoll(k, [-sw / 3 + (i * sw) / 3, 0.92, 0.5], [C.red, C.magenta, C.teal][i], 0.7, 1.3);
       }
+    }
+    if (b.ground === 'stairs') { // a lit archway with steps climbing out of sight
+      k.extrude('plaster', arch(2.3, 3, 7), 0.16, trim, [0, 0, 0], undefined, 0.03); k.extrude('glow', arch(1.8, 2.72, 7), 0.02, '#ffcf7a', [0, 0, 0.18]);
+      for (let i = 0; i < 6; i++) k.box('plaster', 1.72 - i * 0.12, 0.17, 0.05, i % 2 ? '#d9a266' : '#c98a55', [0, 0.62 + i * 0.27, 0.23], undefined, 0.01);
+      for (let i = 0; i < 3; i++) k.box('plaster', 2.1 + i * 0.16, 0.18 * (3 - i), 0.32, C.sandDeep, [0, 0.09 * (3 - i), 0.34 + i * 0.3], undefined, 0.03);
+      for (const s of [-1, 1]) lantern(k, [s * 1.45, 2.2, 0.35], '#ffb03d', 1.2);
     }
     if (b.ground === 'plain') archedOpening(k, 0, 0.9, 0.9, 1.4, trim, '#7b4a30', { cusps: 5 });
     if (b.awning) awning(k, [0, gh - 0.28, 0.12], w * 0.8, 1.35, 0.55, b.awning);
@@ -97,7 +105,7 @@ export function building(k: Kit, p: V3, ry: number, b: BuildingSpec) {
     });
     if (b.vine) bougainvillea(k, [-w * 0.28, h - 0.15, 0.25], w * 0.45, 1.9);
     if (b.ground !== 'plain') lantern(k, [w * 0.41, gh - 0.62, 0.62], '#ffb03d');
-    if (k.r() > 0.5) { k.cyl('matte', 0.42, 0.45, 0.8, '#3b4a48', [w * 0.2, h + 0.55, -2], undefined, 18); }
+    if (k.r() > 0.5 && !b.terrace) { k.cyl('matte', 0.42, 0.45, 0.8, '#3b4a48', [w * 0.2, h + 0.55, -2], undefined, 18); }
   });
 }
 export function chhatri(k: Kit, p: V3, s = 1, color = C.cream) {
