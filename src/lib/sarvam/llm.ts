@@ -28,7 +28,7 @@ HOW THE CHAT FLOWS
 
 WHAT TO RETURN
 - notes: private notes in English, at most 35 words: what is already settled in this chat (item, sugar, price, paid), what their latest message means as an answer to your last line, and the next step you will take. spoken_response must follow these notes and must not ask for anything already settled.
-- spoken_response: your reply, ALWAYS in ${L}, in ${L} script, the way people really speak it. ${level}
+- spoken_response: your reply, ALWAYS in ${L}, in ${L} script, the way people really speak it at a bazaar counter: everyday words rather than textbook or formal ones, the English words locals mix in (plain, okay, sorry, discount), and small natural fillers such as the ${L} for "arre", "haan ji" or "accha" when they fit. Never sound like a written announcement. ${level}
 - The visitor may use ${L}, ${C}, or a mix, in any script. Answer what they meant.
 - romanised: spoken_response in Latin letters (a-z).
 - translation: spoken_response in ${C}.

@@ -63,10 +63,11 @@ export default function GameWorld() {
   // Never render above the screen's own density; start at 1.5 and let the monitor climb to full sharpness if there is headroom.
   const top = typeof window === 'undefined' ? 0 : Math.max(0, DPR_STEPS.findLastIndex((d) => d <= Math.max(1, window.devicePixelRatio)));
   const dpr = DPR_STEPS[Math.min(step, top)];
-  // A step that proved too slow becomes the ceiling, so the resolution never bounces between two steps (each change resizes the canvas).
-  const ceiling = useRef(DPR_STEPS.length - 1);
-  const incline = () => setStep((s) => Math.min(s + 1, top, ceiling.current));
-  const decline = () => setStep((s) => { const next = Math.max(Math.min(s, top) - 1, 0); ceiling.current = next; return next; });
+  // A step that proved too slow becomes the ceiling for a while, so the resolution can't bounce between two steps (each change
+  // resizes the canvas), yet a slow moment such as loading doesn't hold it down for the whole visit.
+  const ceiling = useRef({ step: DPR_STEPS.length - 1, until: 0 });
+  const incline = () => setStep((s) => Math.min(s + 1, top, performance.now() < ceiling.current.until ? ceiling.current.step : top));
+  const decline = () => setStep((s) => { const next = Math.max(Math.min(s, top) - 1, 0); ceiling.current = { step: next, until: performance.now() + 20000 }; return next; });
   return (
     <Canvas shadows={{ type: THREE.PCFShadowMap }} dpr={high ? dpr : 1} camera={{ fov: 52, near: 0.1, far: 260, position: [0, 3, 25] }} gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping }} style={{ touchAction: 'none' }}>
       {ready && <PerformanceMonitor bounds={() => [50, 58]} onIncline={incline} onDecline={decline} />}
