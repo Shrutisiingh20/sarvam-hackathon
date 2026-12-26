@@ -15,7 +15,7 @@ export function wake() {
   setTimeout(bird, 1200);
   // Only make sound while the bazaar is the visible tab.
   document.addEventListener('visibilitychange', () => { if (document.hidden) void c.suspend(); else void c.resume(); });
-  setInterval(() => { const on = useProgress.getState().ambience, talking = useGame.getState().talking; bed.gain.setTargetAtTime(on ? (talking ? 0.35 : 1) : 0, c.currentTime, 0.3); const near = Math.max(0, 1 - Math.hypot(live.x + 3.2, live.z - 4) / 6); kettle.gain.setTargetAtTime(near * near * 0.045, c.currentTime, 0.2); }, 200);
+  setInterval(() => { const on = useProgress.getState().ambience, talking = useGame.getState().talking || useGame.getState().ride; bed.gain.setTargetAtTime(on ? (talking ? 0.35 : 1) : 0, c.currentTime, 0.3); const near = Math.max(0, 1 - Math.hypot(live.x + 3.2, live.z - 4) / 6); kettle.gain.setTargetAtTime(near * near * 0.045, c.currentTime, 0.2); }, 200);
 }
 const fx = () => (ctx && useProgress.getState().ambience ? ctx : null);
 export function step() { const c = fx(); if (!c) return; const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime; s.buffer = noise; f.type = 'lowpass'; f.frequency.value = 480 + Math.random() * 260; g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09); s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random() * 2, 0.1); }

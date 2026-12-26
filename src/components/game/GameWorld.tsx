@@ -11,6 +11,7 @@ import { setSignFont } from '@/lib/world/kit';
 import { colliders, pushOut } from '@/lib/world/layout';
 import { buildStreet } from '@/lib/world/scene';
 import { useGame } from '@/store/gameStore';
+import { Driver } from './Auto';
 import { Atmosphere, Steam } from './Atmosphere';
 import { CameraController } from './CameraController';
 import { Person } from './NPC';
@@ -72,7 +73,7 @@ export default function GameWorld() {
     <Canvas shadows={{ type: THREE.PCFShadowMap }} dpr={high ? dpr : 1} camera={{ fov: 52, near: 0.1, far: 260, position: [0, 3, 25] }} gl={{ antialias: false, powerPreference: 'high-performance', toneMapping: THREE.NoToneMapping }} style={{ touchAction: 'none' }}>
       {ready && <PerformanceMonitor bounds={() => [50, 58]} onIncline={incline} onDecline={decline} />}
       <Atmosphere /><Street />
-      {ready && <><Warmup /><Player /><CameraController />{SHOPS.map((s) => <Shop key={s.id} s={s} />)}{PEOPLE.map((w, i) => <Person key={i} w={w} seed={i} />)}<Stairs /><Kites /><Mela /><Steam at={[-3.18, 1.75, 4.1]} /><Steam at={[-3.18, 1.5, 4.95]} /></>}
+      {ready && <><Warmup /><Player /><CameraController />{SHOPS.map((s) => <Shop key={s.id} s={s} />)}{PEOPLE.map((w, i) => <Person key={i} w={w} seed={i} />)}<Stairs /><Driver /><Kites /><Mela /><Steam at={[-3.18, 1.75, 4.1]} /><Steam at={[-3.18, 1.5, 4.95]} /></>}
       {high ? <EffectComposer multisampling={0}><N8AO ref={noTransparencyPass} aoRadius={1.1} intensity={2.6} distanceFalloff={0.8} color="#3a1a12" halfRes quality="medium" /><Bloom luminanceThreshold={1.1} intensity={0.45} mipmapBlur /><ToneMapping mode={ToneMappingMode.ACES_FILMIC} /><HueSaturation saturation={0.08} /><Vignette offset={0.28} darkness={0.5} /><SMAA /></EffectComposer>
         : <EffectComposer multisampling={0}><ToneMapping mode={ToneMappingMode.ACES_FILMIC} /><SMAA /></EffectComposer>}
     </Canvas>

@@ -4,6 +4,7 @@ import { CAST, PLACES } from '@/data/cast';
 import { EVENTS } from '@/data/events';
 import { FIXED, stockOf } from '@/data/stock';
 import { type Ask, INTENTS, Turn as TurnShape, type Turn } from '@/lib/game/interactions';
+import { alike } from '@/lib/game/alike';
 import { MISSIONS } from '@/lib/game/missions';
 import { ApiError, sarvam } from './client';
 import { judge } from './prism';
@@ -101,13 +102,6 @@ const SCRIPT: Record<Lang, RegExp> = { 'hi-IN': /[\u0900-\u097F]/g, 'mr-IN': /[\
 /** True when most letters are in the script this language is written in. */
 const written = (s: string, l: Lang) => { const all = s.match(/[\p{L}\p{M}]/gu)?.length ?? 0; return !all || (s.match(SCRIPT[l])?.length ?? 0) / all > 0.5; };
 
-/** 0 to 1: how alike two lines sound once spelling differences are ignored. */
-function alike(a: string, b: string) {
-  const f = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{M}\d]/gu, '').replace(/aa/g, 'a').replace(/ee|ii/g, 'i').replace(/oo|uu/g, 'u').replace(/(.)h/g, '$1').replace(/(.)\1/g, '$1'), x = f(a), y = f(b);
-  let row = Array.from({ length: y.length + 1 }, (_, i) => i);
-  for (let i = 1; i <= x.length; i++) { const next = [i]; for (let j = 1; j <= y.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); row = next; }
-  return 1 - row[y.length] / Math.max(x.length, y.length, 1);
-}
 const quotesIt = (s: string, l: Lang, c: Lang) => l !== 'en-IN' && String(SCRIPT[l]) !== String(SCRIPT[c]) && !!s.match(SCRIPT[l]);
 
 /** Three calls at once: Sarvam 105B plays the shopkeeper, 105B again coaches the visitor's language, and Prism judges the missions. */

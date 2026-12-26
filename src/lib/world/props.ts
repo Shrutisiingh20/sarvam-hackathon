@@ -154,6 +154,20 @@ export function scooter(k: Kit, p: V3, ry: number, color: string) {
     k.tube('metal', [[-0.2, 0.25, 0.14], [-0.5, 0.2, 0.19], [-0.8, 0.24, 0.19]], 0.03, C.steel, 8);
   });
 }
+/** A green and yellow three-wheeler, facing +x. */
+export function rickshaw(k: Kit, p: V3, ry: number) {
+  const G = '#2f7d4f', Y = '#f2b92c', K = '#2a2624';
+  k.at(p, ry, () => {
+    for (const [x, z] of [[1.02, 0], [-0.78, 0.6], [-0.78, -0.6]] as const) { k.add('matte', new THREE.TorusGeometry(0.21, 0.075, 8, 20), K, { p: [x, 0.285, z] }); k.cyl('metal', 0.14, 0.14, 0.09, C.steel, [x, 0.285, z], [Math.PI / 2, 0, 0], 14); }
+    k.box('glaze', 2.15, 0.1, 1.2, G, [-0.12, 0.42, 0], undefined, 0.04); k.box('glaze', 0.95, 0.6, 1.26, G, [-0.86, 0.74, 0], undefined, 0.12); k.box('glaze', 0.97, 0.09, 1.28, Y, [-0.86, 1.05, 0], undefined, 0.04);
+    k.box('glaze', 0.16, 0.72, 1.12, G, [0.86, 0.78, 0], [0, 0, 0.16], 0.07); k.box('glaze', 0.17, 0.09, 1.14, Y, [0.82, 1.13, 0], [0, 0, 0.16], 0.04); k.ball('glaze', 0.3, Y, [1.02, 0.55, 0], [1.05, 0.6, 0.62], 16);
+    k.box('matte', 0.62, 0.15, 1.04, '#5d2f24', [-0.62, 0.72, 0], undefined, 0.06); k.box('matte', 0.13, 0.52, 1.04, '#5d2f24', [-0.96, 1.04, 0], [0, 0, 0.12], 0.05); k.box('matte', 0.36, 0.13, 0.5, '#5d2f24', [0.24, 0.76, 0], undefined, 0.05); k.box('metal', 0.24, 0.28, 0.4, K, [0.24, 0.56, 0]);
+    for (const z of [-0.55, 0.55]) { k.tube('metal', [[0.8, 1.1, z], [0.6, 1.62, z], [0.5, 1.76, z]], 0.024, K, 8); k.cyl('metal', 0.022, 0.022, 0.74, K, [-0.32, 1.42, z], undefined, 8); k.tube('metal', [[-1.24, 1.02, z], [-1.27, 1.45, z], [-1.14, 1.74, z]], 0.024, K, 8); k.ball('metal', 0.07, '#fff3cf', [0.98, 0.93, z * 0.66], [0.6, 1, 1], 12); k.tube('metal', [[0.78, 1.2, z], [0.84, 1.26, z * 1.24]], 0.01, K, 4); k.ball('metal', 0.065, C.steel, [0.84, 1.3, z * 1.26], [0.25, 1, 0.9], 10); }
+    k.sheet('cloth', 18, 10, (u, v) => { const x = -1.3 + u * 1.95, z = (v - 0.5) * 1.28; return [x, 1.8 + Math.sin(u * Math.PI) * 0.09 - Math.pow(Math.abs(v - 0.5) * 2, 3) * 0.14 - Math.pow(Math.max(0, 0.16 - u) / 0.16, 2) * 0.16, z]; }, Y);
+    k.box('cloth', 0.05, 0.62, 1.16, Y, [-1.29, 1.36, 0], undefined, 0.02); k.box('glaze', 0.035, 0.07, 1.1, K, [0.55, 1.71, 0]); k.cyl('metal', 0.016, 0.016, 0.62, K, [0.64, 1.2, 0], [Math.PI / 2, 0, 0], 8); k.cyl('metal', 0.018, 0.018, 0.62, K, [0.76, 0.92, 0], [0, 0, 0.32], 8);
+    k.box('metal', 0.1, 0.16, 0.13, '#d8d2c4', [0.62, 1.18, 0.4]); for (let i = 0; i < 9; i++) k.ball('matte', 0.035, i % 2 ? '#e8902a' : '#f0b92f', [0.6, 1.66 - Math.sin((i / 8) * Math.PI) * 0.13, -0.44 + i * 0.11], undefined, 8);
+  });
+}
 export function bicycle(k: Kit, p: V3, ry: number, color = '#2f3a35') {
   k.at(p, ry, () => {
     for (const x of [-0.52, 0.52]) { k.add('matte', new THREE.TorusGeometry(0.33, 0.02, 6, 28), '#25211f', { p: [x, 0.35, 0] }); for (let i = 0; i < 9; i++) k.cyl('metal', 0.003, 0.003, 0.64, C.steel, [x, 0.35, 0], [0, 0, (i / 9) * Math.PI], 3); }

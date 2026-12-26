@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { building, chhatri, dome, streetArch, type BuildingSpec } from './architecture';
 import { Kit } from './kit';
 import { LANE } from './layout';
-import { bananaPlant, bench, bicycle, bougainvillea, bunting, C, carpetRoll, crate, hangingCloth, heap, jug, lantern, matka, palm, planter, sack, scooter, stool, tree, tuft, wire } from './props';
+import { bananaPlant, bench, bicycle, bougainvillea, bunting, C, carpetRoll, crate, hangingCloth, heap, jug, lantern, matka, palm, planter, rickshaw, sack, scooter, stool, tree, tuft, wire } from './props';
 import { chaiCart, chaiSeating, kapdeShop, sabziStall } from './shopBuilders';
 import { bell, cow, rooftop } from './rooftop';
 import { ground, rng } from './textures';
@@ -68,7 +68,7 @@ export function buildStreet() {
   bougainvillea(k, [-3.9, 6.1, -2.0], 2, 1.3); bougainvillea(k, [3.6, 6.2, 16.7], 2.6, 1.6);
 
   // Everyday life along the walls
-  scooter(k, [4.7, 0, 9.6], 2.9, '#2f5fa5'); scooter(k, [-4.65, 0, -13.2], 1.35, '#c9852c'); bicycle(k, [-10.8, 0, -25.4], 0.3); bicycle(k, [6.4, 0, -21.6], 0.5, '#7b2f2a');
+  rickshaw(k, [4.35, 0, 20.9], L); scooter(k, [4.7, 0, 9.6], 2.9, '#2f5fa5'); scooter(k, [-4.65, 0, -13.2], 1.35, '#c9852c'); bicycle(k, [-10.8, 0, -25.4], 0.3); bicycle(k, [6.4, 0, -21.6], 0.5, '#7b2f2a');
   for (const [x, z, s, c] of [[4.9, 0.7, 1.2, '#c4623c'], [4.55, 1.3, 0.9, '#d99255'], [4.95, 1.85, 1.35, '#b9532f'], [4.45, 2.2, 0.7, '#c4623c'], [-5, -5.3, 1.25, '#c4623c'], [-4.6, -5.9, 0.85, '#d99255'], [-5.05, -6.5, 1.1, '#b9532f'], [-4.55, 14.3, 1.1, '#c4623c'], [-12.4, -18.9, 1.2, '#c4623c']] as [number, number, number, string][]) matka(k, [x, 0, z], s, c);
   carpetRoll(k, [-4.75, 0.17, -7.2], C.red, 1.2, 1.4, 0.16); carpetRoll(k, [-4.4, 0.15, -7.3], C.teal, 1, 1.5, 0.14); jug(k, [4.5, 0, 0.35], '#6d79b5', 1); jug(k, [4.25, 0, 0.75], '#2f9f8f', 1.15);
   crate(k, [12, 0, -26], 0.9, 0.6, 0.34, 0, () => heap(k, 'lemon', 0.76, 0.46, 0.3)); sack(k, [11.6, 0, -20], '#c8842e', 1.2); sack(k, [11.9, 0, -20.7], '#a5321f', 1.1); sack(k, [11.5, 0, -21.5], '#dcb64c', 1.15);
