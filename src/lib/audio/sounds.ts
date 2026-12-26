@@ -13,6 +13,8 @@ export function wake() {
   kettle = loop(3400, 0.8, 0, 'bandpass', bed);
   const bird = () => { const t = c.currentTime, base = 2300 + Math.random() * 1500, n = 2 + Math.floor(Math.random() * 4), pan = c.createStereoPanner(); pan.pan.value = Math.random() * 2 - 1; pan.connect(bed); for (let i = 0; i < n; i++) { const o = c.createOscillator(), g = c.createGain(), s = t + i * 0.13; o.frequency.setValueAtTime(base, s); o.frequency.exponentialRampToValueAtTime(base * (1.15 + Math.random() * 0.3), s + 0.05); o.frequency.exponentialRampToValueAtTime(base * 0.9, s + 0.1); g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.03, s + 0.02); g.gain.linearRampToValueAtTime(0, s + 0.1); o.connect(g).connect(pan); o.start(s); o.stop(s + 0.12); } setTimeout(bird, 2500 + Math.random() * 7000); };
   setTimeout(bird, 1200);
+  // Only make sound while the bazaar is the visible tab.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) void c.suspend(); else void c.resume(); });
   setInterval(() => { const on = useProgress.getState().ambience, talking = useGame.getState().talking; bed.gain.setTargetAtTime(on ? (talking ? 0.35 : 1) : 0, c.currentTime, 0.3); const near = Math.max(0, 1 - Math.hypot(live.x + 3.2, live.z - 4) / 6); kettle.gain.setTargetAtTime(near * near * 0.045, c.currentTime, 0.2); }, 200);
 }
 const fx = () => (ctx && useProgress.getState().ambience ? ctx : null);

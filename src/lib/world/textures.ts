@@ -13,7 +13,7 @@ function canvas(size: number, fill: string) {
 }
 function finish(c: HTMLCanvasElement, srgb: boolean) {
   const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
@@ -121,7 +121,7 @@ export function signTexture(lines: string[], family: string, o: SignOptions = {}
     const r = rng(lines.join('').length * 91 + w); g.globalCompositeOperation = o.bg ? 'source-atop' : 'destination-out';
     for (let i = 0; i < 90; i++) { g.fillStyle = o.bg ? `rgba(60,35,20,${r() * 0.12})` : `rgba(0,0,0,${0.2 + r() * 0.5})`; blob(g, r, r() * w, r() * h, 1 + r() * (o.bg ? 26 : 6)); g.fill(); }
   }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t;
 }
 
 // The teal swirl painted on the chai cart.
@@ -137,7 +137,7 @@ export function cartMural() {
   curl(180, 175, 62, 1); curl(850, 130, 58, -1); curl(560, 130, 44, 1); curl(390, 300, 36, -1);
   const flower = (x: number, y: number, s: number) => { for (let i = 0; i < 7; i++) { const a = (i / 7) * 6.283; g.fillStyle = '#d8502f'; g.beginPath(); g.ellipse(x + Math.cos(a) * s, y + Math.sin(a) * s, s * 0.62, s * 0.4, a, 0, 7); g.fill(); } g.fillStyle = '#fff0c4'; g.beginPath(); g.arc(x, y, s * 0.5, 0, 7); g.fill(); };
   flower(300, 105, 24); flower(700, 305, 26); flower(95, 315, 19); flower(945, 290, 20);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t;
 }
 
 export function wood() {
