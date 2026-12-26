@@ -1,22 +1,28 @@
 # Bol Bazaar (बोल बाज़ार)
 
-**[Play it live](https://bol-bazaar-nine.vercel.app)**
+**Don't study a language. Bargain in it.**
 
-Learn an Indian language by shopping in a 3D bazaar. Walk up to a stall, speak, and the shopkeeper answers out loud.
+Bol Bazaar is a 3D Indian market where you learn by talking to the shopkeepers. Walk up to a stall, speak, and get answered out loud, in 10 Indian languages and English.
+
+**[Play it live](https://bol-bazaar-nine.vercel.app)**. It runs in the browser, with nothing to install.
+
+![Bargaining with Lakshmi for vegetables in Kannada](docs/bargain.jpg)
+
+| Walk in | Remember your words | Reach the festival |
+|---|---|---|
+| ![The lane seen from the gate](docs/lane.jpg) | ![Raju asks how to say sugar in Kannada](docs/remember.jpg) | ![The rooftop at night with lanterns](docs/rooftop.jpg) |
 
 Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track.
 
 ## What you can do
 
-- **Talk to 14 people.** Order chai from Raju, bargain with Lakshmi, find a red saree at Imran's, or chat with the postman, a lost traveller and others in the lane.
-- Speak or type in the language you're learning, your own language, or a mix. Your words appear as you speak.
-- **Never get stuck:** each reply comes with things you could say next. Hear one slowly, or tap to say it.
-- Hear how a local would say your line, in their voice or, if you allow it, **in your own**.
-- Show Lakshmi a photo of your **shopping list**.
-- Follow a **festival story** that ends on the rooftop at night, with lanterns and fireworks.
-- Become a regular, a friend, then family. People **remember** what you tell them.
-- Help when someone has a problem, and stop to look at nine things around the bazaar.
-- Every chat ends with a short recap, and new words go into your **wordbook**.
+- **Talk to 14 people.** Order chai, bargain for vegetables, find a red saree, or help a lost traveller.
+- **Speak your way.** Use the language you're learning, your own, or a mix. Your words appear as you speak.
+- **Never get stuck.** Each reply comes with things you could say next.
+- **Sound local.** Hear how a local would say your line, in their voice or, if you allow it, in your own.
+- **Remember it.** New words go into your wordbook. When you come back, people ask you for them, and each word you remember returns after a longer gap.
+- **Make friends.** Become a regular, then a friend, then family. People remember what you tell them.
+- **Follow the story** to the rooftop on festival night. You can also show Lakshmi a photo of your shopping list.
 
 **Languages:** Hindi, Kannada, Tamil, Telugu, Bengali, Marathi, Malayalam, Gujarati, Punjabi, Odia and English. Any one can be the language you know or the one you're learning.
 
@@ -28,7 +34,7 @@ Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track.
 | Sarvam 105B (chat, strict JSON) | Plays the shopkeeper, and separately coaches your language | `src/lib/sarvam/llm.ts` |
 | Sarvam Prism (decisions) | Judges whether your words really attempted a mission | `src/lib/sarvam/prism.ts` |
 | Saaras Dictate | Shows your words while you're still speaking | `src/lib/sarvam/speech.ts` |
-| Bulbul v3 (text to speech) | Gives each person their own voice | `src/lib/sarvam/tts.ts` |
+| Bulbul v3 and v4 Flash (text to speech) | Gives each person their own voice and way of speaking | `src/lib/sarvam/tts.ts` |
 | Mayura v1 (translation) | Translates a word when you tap it | `src/lib/sarvam/language.ts` |
 | Voice cloning | Says the corrected line in your own voice, only if you allow it | `src/lib/sarvam/clone.ts` |
 | Document AI | Reads your shopping list from a photo | `src/lib/sarvam/list.ts` |
@@ -58,8 +64,12 @@ For a production copy, run `npm run build`, then `npm start`.
 | `SARVAM_API_KEY` | For live conversations | none |
 | `VISITOR_CALLS_PER_HOUR` | No | 480 |
 | `TOTAL_CALLS_PER_DAY` | No | 6000 |
+| `VOICE_AGENT_KEY`, `VOICE_AGENT_ORG`, `VOICE_AGENT_WORKSPACE`, `VOICE_AGENT_ID` | For the auto driver | none |
+| `RIDES_PER_DAY` | No | 150 |
 
-The key is only read on the server.
+The keys are only read on the server.
+
+**The auto driver:** Munna is a Sarvam Voice Agent you talk to hands-free. Tell him where to go and he drops you there. He only appears once you've made his agent, which [docs/munna.md](docs/munna.md) explains.
 
 **Demo mode:** if Sarvam can't be reached because there's no key or no credit, the whole story can still be played in all 11 languages with short scripted chats. It is always labelled "Demo mode". It uses your browser's own voice where it has one, and you tap or type instead of speaking.
 
@@ -80,7 +90,7 @@ Next.js, React Three Fiber, Zustand, Zod and Tailwind. The street, shops, people
 - `src/lib/world/` builds the street and people
 - `src/components/game/` runs the 3D scene, player and camera
 - `src/components/interface/` holds the panels
-- `src/lib/game/` holds missions and the rules for earning them
+- `src/lib/game/` holds missions, the rules for earning them, and when each word comes back
 - `src/app/api/` holds the server routes
 - `src/data/` holds the people, stock, events and scripted chats
 

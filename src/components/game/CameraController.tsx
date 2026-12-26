@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { isShop } from '@/data/cast';
+import { DRIVER } from '@/data/auto';
 import { shop } from '@/data/shops';
 import { blocksView, roofBlocksView } from '@/lib/world/layout';
 import { live, useGame } from '@/store/gameStore';
@@ -28,8 +29,9 @@ export function CameraController() {
   }, [gl]);
   const want = useRef(new THREE.Vector3()), aim = useRef(new THREE.Vector3());
   useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05), { talking } = useGame.getState();
-    if (talking && !isShop(talking)) { // over the shoulder, on whichever side is clear
+    const dt = Math.min(delta, 0.05), { talking, ride } = useGame.getState();
+    if (ride) { want.current.set(0.7, 1.95, 17.4); aim.current.set(DRIVER.at[0] + 0.5, size.width < size.height ? 0.7 : 1, DRIVER.at[1] + 0.7); } // Munna with his auto behind him
+    else if (talking && !isShop(talking)) { // over the shoulder, on whichever side is clear
       const w = live.people[talking], a = Math.atan2(live.x - w.x, live.z - w.z), head = (w.sit ? 1.12 : 1.6) * w.scale;
       const spot = (t: number, d: number) => [w.x + Math.sin(a + t) * d, w.z + Math.cos(a + t) * d], side = [0.7, -0.7, 1.2, -1.2].find((t) => [0.9, 1.6, 2.4].every((d) => { const [x, z] = spot(t, d); return !blocksView(x, head + 0.2, z); })) ?? 0.7, [x, z] = spot(side, 2.5);
       want.current.set(x, head + 0.25, z); aim.current.set(w.x, head - (size.width < size.height ? 0.85 : 0.62), w.z);
@@ -41,7 +43,7 @@ export function CameraController() {
       const d = dist.current; want.current.set(hx + dx * d + Math.cos(live.yaw) * 0.35, Math.max(live.y + 0.35, hy + dy * d), hz + dz * d - Math.sin(live.yaw) * 0.35); aim.current.set(hx + Math.cos(live.yaw) * 0.3, hy + 0.12, hz - Math.sin(live.yaw) * 0.3);
     }
     if (jumped.current !== live.floor) { jumped.current = live.floor; started.current = false; } // no swooping between floors
-    const e = started.current ? 1 - Math.exp(-dt * (talking ? 3.2 : 9)) : 1; started.current = true;
+    const e = started.current ? 1 - Math.exp(-dt * (talking || ride ? 3.2 : 9)) : 1; started.current = true;
     camera.position.lerp(want.current, e); look.current.lerp(aim.current, e); camera.lookAt(look.current);
   });
   return null;

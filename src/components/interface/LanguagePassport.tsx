@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { BONDS, bondLevel, CAST, type TalkId } from '@/data/cast';
 import { LANGUAGES, type Lang } from '@/data/languages';
 import { MISSIONS } from '@/lib/game/missions';
+import { known } from '@/lib/game/recall';
 import { streak, useGame, useProgress } from '@/store/gameStore';
 
 const INK = ['#a8321f', '#1f7a72', '#33548f', '#8a2f68', '#8a5a12'];
@@ -15,7 +16,7 @@ export function LanguagePassport() {
         <div className="grid overflow-hidden rounded-lg md:grid-cols-2" style={{ backgroundColor: '#f7e8c9', backgroundImage: 'repeating-radial-gradient(circle at 0 100%, transparent 0 13px, rgba(168,50,31,.055) 13px 14px), repeating-radial-gradient(circle at 100% 0, transparent 0 13px, rgba(31,122,114,.06) 13px 14px)' }}>
           <div className="p-6 md:border-r md:border-ink/20 md:shadow-[inset_-22px_0_26px_-20px_rgba(70,30,10,.4)]">
             <h2 className="font-title text-3xl font-extrabold leading-none text-[#6d1f2b]">भाषा पासपोर्ट</h2><p className="text-sm">Language passport of Bol Bazaar</p>
-            <dl className="mt-5 text-[17px]"><div className={row}><dt>Learning</dt><dd className="font-semibold">{LANGUAGES[p.learning].name} {LANGUAGES[p.learning].native !== LANGUAGES[p.learning].name && LANGUAGES[p.learning].native}</dd></div><div className={row}><dt>Conversations</dt><dd className="font-semibold">{langs.reduce((a, [, n]) => a + n, 0)}</dd></div><div className={row}><dt>Missions</dt><dd className="font-semibold">{p.done.length} of {MISSIONS.length}</dd></div><div className={row}><dt>Words learned</dt><dd className="font-semibold">{p.words.length}</dd></div><div className={row}><dt>Day streak</dt><dd className="font-semibold">{streak(p.days)}</dd></div></dl>
+            <dl className="mt-5 text-[17px]"><div className={row}><dt>Learning</dt><dd className="font-semibold">{LANGUAGES[p.learning].name} {LANGUAGES[p.learning].native !== LANGUAGES[p.learning].name && LANGUAGES[p.learning].native}</dd></div><div className={row}><dt>Conversations</dt><dd className="font-semibold">{langs.reduce((a, [, n]) => a + n, 0)}</dd></div><div className={row}><dt>Missions</dt><dd className="font-semibold">{p.done.length} of {MISSIONS.length}</dd></div><div className={row}><dt>Words met</dt><dd className="font-semibold">{p.words.length}</dd></div><div className={row}><dt>Words you can say</dt><dd className="font-semibold">{known(p.words).length}</dd></div><div className={row}><dt>Day streak</dt><dd className="font-semibold">{streak(p.days)}</dd></div></dl>
             {!!langs.length && <p className="mt-3 text-sm">{langs.map(([l, n]) => `${LANGUAGES[l].name}: ${n}`).join(', ')}</p>}
             <h3 className="mt-5 font-title text-xl font-extrabold">Friends</h3>
             {friends.length ? <ul className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">{friends.map(([id, n]) => <li key={id}><b className="font-semibold">{CAST[id].name}</b> {BONDS[bondLevel(n)].name}</li>)}</ul> : <p className="mt-1">People you talk to often will become friends.</p>}
