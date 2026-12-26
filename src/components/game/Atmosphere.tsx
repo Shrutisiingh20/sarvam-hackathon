@@ -45,7 +45,8 @@ function Dust() {
 const LAMPS = [[[-2.75, 2.15, 3.3, 4.5], [3.1, 2.15, -9.7, 8], [-1.3, 2.3, -31.9, 4]], [[10.9, 9, -5.4, 3], [10.9, 9, -10.6, 3], [8.9, 9.4, -8, 4]]] as const;
 export function Atmosphere() {
   const { scene, gl } = useThree(), high = useGame((s) => s.quality === 'high');
-  const sky = useMemo(() => new THREE.Mesh(new THREE.SphereGeometry(130, 40, 24), skyMaterial()), []);
+  // Drawn after the buildings so its cloud noise only runs where the sky shows.
+  const sky = useMemo(() => Object.assign(new THREE.Mesh(new THREE.SphereGeometry(130, 40, 24), skyMaterial()), { renderOrder: 1 }), []);
   const sun = useRef<THREE.DirectionalLight>(null), hemi = useRef<THREE.HemisphereLight>(null), lamps = useRef<(THREE.PointLight | null)[]>([]), target = useMemo(() => new THREE.Object3D(), []);
   useEffect(() => {
     scene.fog = new THREE.Fog('#efbd88', 26, 118);
