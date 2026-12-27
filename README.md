@@ -4,7 +4,7 @@
 
 Bol Bazaar is a 3D Indian market where you learn by talking to the shopkeepers. Walk up to a stall, speak, and get answered out loud, in 10 Indian languages and English.
 
-**[Play it live](https://bol-bazaar-nine.vercel.app)**. It runs in the browser, with nothing to install.
+**[Play it live](https://bol-bazaar-nine.vercel.app)**. It runs in the browser, with nothing to install. Or **[watch the demo (2:43)](https://youtu.be/fRre7MrJ-Ok)**.
 
 ![Bargaining with Lakshmi for vegetables in Kannada](docs/bargain.jpg)
 
@@ -12,7 +12,23 @@ Bol Bazaar is a 3D Indian market where you learn by talking to the shopkeepers. 
 |---|---|---|
 | ![The lane seen from the gate](docs/lane.jpg) | ![Raju asks how to say sugar in Kannada](docs/remember.jpg) | ![The rooftop at night with lanterns](docs/rooftop.jpg) |
 
-Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track.
+Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track, for anyone whose New Year resolution is to finally speak the language of the place they live.
+
+## The demo
+
+The [demo video](https://youtu.be/fRre7MrJ-Ok) is played by voice: every line the player says is spoken, never typed or picked from the suggestions. It moves through five languages:
+
+| Language | Who | What happens | Sarvam |
+|---|---|---|---|
+| Hindi | A scooter in the lane | Stop at it and hear its name | Bulbul |
+| Hindi | Raju, chai | Order a chai, hear the local way slowly, tap a word, hear the line in your own voice | Saaras v4, Dictate, 105B, Prism, Bulbul v4 Flash, Mayura, voice cloning |
+| Marathi | Dadu | Ask how he is, and help a neighbour | 105B, Prism, Bulbul v4 Flash |
+| Kannada | Lakshmi, vegetables | Ask the price, bargain, then show a photo of a handwritten list | Saaras v4, 105B, Prism, Bulbul v4 Flash, Document AI |
+| Bengali | Imran, cloth | Ask for a red saree | Saaras v4, 105B, Prism, Bulbul v3 |
+
+It ends with the language passport, the wordbook, and the festival night on the rooftop.
+
+The player's lines were made with a Bulbul voice and fed into the microphone. Everything after that is the live game: Saaras really hears them, and every reply is a real Sarvam call.
 
 ## What you can do
 
