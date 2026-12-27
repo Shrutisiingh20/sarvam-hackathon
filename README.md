@@ -1,6 +1,6 @@
 # Bol Bazaar (बोल बाज़ार)
 
-**[Play it live](https://bol-bazaar-nine.vercel.app)** · **[Watch the demo (2:43)](docs/demo.mp4)**
+**[Play it live](https://bol-bazaar-nine.vercel.app)** · **[Watch the demo (2:43)](https://youtu.be/fRre7MrJ-Ok)**
 
 Learn an Indian language by shopping in a 3D bazaar. Walk up to a stall, speak, and the shopkeeper answers out loud.
 
@@ -8,7 +8,7 @@ Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track, for
 
 ## The demo
 
-The [demo video](docs/demo.mp4) is played by voice: every line the player says is spoken, never typed or picked from the suggestions. It moves through five languages:
+The [demo video](https://youtu.be/fRre7MrJ-Ok) is played by voice: every line the player says is spoken, never typed or picked from the suggestions. It moves through five languages:
 
 | Language | Who | What happens | Sarvam |
 |---|---|---|---|
