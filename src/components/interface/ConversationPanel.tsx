@@ -13,7 +13,9 @@ import type { Turn } from '@/lib/game/interactions';
 import { browserSay, voiceFor } from '@/lib/audio/hear';
 import { openMissions } from '@/lib/game/missions';
 import { attempted, completed, solved } from '@/lib/game/progression';
-import { useGame, useProgress, type Recap } from '@/store/gameStore';
+import { remembered, wordFrom } from '@/lib/game/recall';
+import { useGame, useProgress, type Recap, type Word } from '@/store/gameStore';
+import { AskWord, type Asked } from './AskWord';
 import { Replies, type Reply } from './Replies';
 
 type State = 'idle' | 'listening' | 'processing' | 'responding' | 'speaking';
@@ -29,6 +31,10 @@ export function ConversationPanel({ id }: { id: TalkId }) {
   const history = useRef<{ who: 'user' | 'keeper'; text: string }[]>([{ who: 'keeper', text: hello[0] }]), haggled = useRef(false), rec = useRef<MediaRecorder | null>(null), stream = useRef<MediaStream | null>(null), alive = useRef(true), waiting = useRef(false), photo = useRef<HTMLInputElement>(null), counted = useRef(false), cache = useRef(new Map<string, string>()), job = useRef(0), log = useRef<Said[]>([]), begun = useRef(false), acts = useRef<Scene[] | null>(null);
   const open = openMissions(p.done).filter((m) => m.shop === id), mission = open[0], event = useGame((g) => EVENTS.find((e) => e.id === g.event && e.who === id)), bond = bondLevel(p.bonds[id]);
   const first = mission?.id === 'order_chai' && !event ? { say: FIRST_ORDER[learning][0], romanised: FIRST_ORDER[learning][1], meaning: FIRST_ORDER[comfortable][0] } : null;
+
+  // Coming back to someone, they first ask for a word you learned before. Their own opening line waits until that's done.
+  const [quiz, setQuiz] = useState<{ w: Word; state: Asked; missed: boolean } | null>(() => { const w = !event && !useGame.getState().demo && learning !== comfortable && p.bonds[id] ? wordFrom(p.words, learning, id) : null; return w && { w, state: 'ask', missed: false }; });
+  const [gate] = useState(() => { let open!: () => void; const passed = new Promise<void>((r) => { open = r; }); return { open, passed }; }), closeQuiz = () => { setQuiz(null); setSaid(''); setError(''); gate.open(); };
 
   const say = useCallback(async (text: string, slow = false) => {
     if (!useProgress.getState().voices) { setState('idle'); return; }
@@ -51,15 +57,21 @@ export function ConversationPanel({ id }: { id: TalkId }) {
     alive.current = true; begun.current = false; forgetVoice();
     void (async () => { // a quick hello straight away, then their own opening line as soon as it's ready
       const line = first || useGame.getState().demo ? null : post<Turn>('converse', { ...context(), text: '-', arriving: true }).catch((e) => { if (e instanceof CallError && e.code === 'no_key') setDemo(true); return null; });
-      await say(hello[0]); const t = await line; if (!alive.current || begun.current) return;
+      await say(hello[0]); if (quiz) await gate.passed; const t = await line; if (!alive.current || begun.current) return;
       if (t) { history.current.push({ who: 'keeper', text: t.spoken_response }); show(t); void say(t.spoken_response); } else if (useGame.getState().demo) void openScripted();
     })();
     return () => { alive.current = false; forgetVoice(); job.current++; stopVoice(); if (rec.current?.state === 'recording') rec.current.stop(); stream.current?.getTracks().forEach((t) => t.stop()); set({ keeperSpeaking: false, recap: recapOf(id, log.current) }); log.current = []; };
   }, []); // eslint-disable-line
   useEffect(() => { set({ voice: LABEL[state === 'responding' ? 'processing' : state] }); return () => set({ voice: 'Walk up to a shop' }); }, [state, set]);
 
+  const showWord = (missed: boolean) => { if (!quiz) return; if (quiz.state === 'ask') p.recalled(quiz.w, false); setQuiz({ ...quiz, state: 'shown', missed }); void say(quiz.w.word, true); };
+  const check = (t: string) => {
+    if (!quiz) return; setSaid(t); setError(''); setState('idle');
+    if (!remembered(t, quiz.w)) { showWord(true); return; }
+    if (quiz.state === 'ask') { p.recalled(quiz.w, true); rewardSound(); } setQuiz({ ...quiz, state: 'right', missed: quiz.state !== 'ask' });
+  };
   const answer = async (text: string, fromList = false) => {
-    const t = text.trim().slice(0, 400); if (!t || waiting.current) return; waiting.current = true; begun.current = true;
+    const t = text.trim().slice(0, 400); if (!t || waiting.current) return; if (quiz) { check(t); return; } waiting.current = true; begun.current = true;
     stopVoice(); job.current++; set({ keeperSpeaking: false }); setSaid(t); setList(fromList); setAsking(false); setError(''); setExplained(null); setOver(false); setState('responding');
     try {
       let r: Turn | null = null, won: string[] = [], helped = false;
@@ -83,7 +95,7 @@ export function ConversationPanel({ id }: { id: TalkId }) {
   };
   const listen = async () => {
     if (state === 'listening') { rec.current?.stop(); return; } if (state === 'processing' || state === 'responding') return;
-    stopVoice(); job.current++; begun.current = true; set({ keeperSpeaking: false }); setError('');
+    stopVoice(); job.current++; if (!quiz) begun.current = true; set({ keeperSpeaking: false }); setError('');
     if (demo) { setError('Demo mode can’t listen. Tap a suggested reply.'); return; }
     try {
       const m = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); if (!alive.current) { m.getTracks().forEach((t) => t.stop()); return; } stream.current = m;
@@ -140,7 +152,8 @@ export function ConversationPanel({ id }: { id: TalkId }) {
           </div>
           <button onClick={() => void say(line.text)} disabled={busy || state === 'listening'} aria-label="Hear it again" title="Hear it again" className="btn btn-white btn-small btn-round grid size-11 shrink-0 place-items-center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" /></svg></button>
         </div>
-        {quiet && !over && <Replies items={offers} title={first ? 'Try saying' : 'You could say'} disabled={busy} same={learning === comfortable} onHear={(r) => { begun.current = true; void say(r.say, true); }} onSay={(r) => void answer(r.say)} />}
+        {quiz && quiet && <AskWord w={quiz.w} l={learning} state={quiz.state} missed={quiz.missed} onHear={() => void say(quiz.w.word, true)} onShow={() => showWord(false)} onNext={closeQuiz} next={`Talk to ${who.name}`} />}
+        {quiet && !over && !quiz && <Replies items={offers} title={first ? 'Try saying' : 'You could say'} disabled={busy} same={learning === comfortable} onHear={(r) => { begun.current = true; void say(r.say, true); }} onSay={(r) => void answer(r.say)} />}
         {quiet && over && <div className="mt-4 flex flex-wrap items-center gap-3"><button onClick={leave} className="btn btn-main btn-small">See what you learned</button><p className="text-[15px]">Or keep talking below.</p></div>}
         <div className="mt-4 flex items-center gap-3">
           <button onClick={() => void listen()} disabled={busy} aria-label={LABEL[state === 'speaking' ? 'idle' : state]} className={`btn btn-round relative grid size-16 shrink-0 place-items-center ${state === 'listening' ? 'btn-live' : 'btn-main'}`}>{state === 'listening' && <span className="absolute inset-0 animate-ping rounded-full bg-teal/50 motion-reduce:hidden" />}<svg className="relative" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">{state === 'listening' ? <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" /> : <><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor" /><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22" /></>}</svg></button>
@@ -150,7 +163,7 @@ export function ConversationPanel({ id }: { id: TalkId }) {
           </form>
           <button onClick={leave} className="btn-link shrink-0 self-end text-rust">Leave</button>
         </div>
-        {id === 'sabzi' && !demo && <button onClick={() => photo.current?.click()} disabled={busy || state === 'listening'} className="btn btn-white btn-small mt-3 w-full">Show Lakshmi your shopping list</button>}
+        {id === 'sabzi' && !demo && !quiz && <button onClick={() => photo.current?.click()} disabled={busy || state === 'listening'} className="btn btn-white btn-small mt-3 w-full">Show Lakshmi your shopping list</button>}
       </div>
     </section>
   );
