@@ -1,10 +1,26 @@
 # Bol Bazaar (बोल बाज़ार)
 
-**[Play it live](https://bol-bazaar-nine.vercel.app)**
+**[Play it live](https://bol-bazaar-nine.vercel.app)** · **[Watch the demo (2:43)](docs/demo.mp4)**
 
 Learn an Indian language by shopping in a 3D bazaar. Walk up to a stall, speak, and the shopkeeper answers out loud.
 
-Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track.
+Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track, for anyone whose New Year resolution is to finally speak the language of the place they live.
+
+## The demo
+
+The [demo video](docs/demo.mp4) is played by voice: every line the player says is spoken, never typed or picked from the suggestions. It moves through five languages:
+
+| Language | Who | What happens | Sarvam |
+|---|---|---|---|
+| Hindi | A scooter in the lane | Stop at it and hear its name | Bulbul |
+| Hindi | Raju, chai | Order a chai, hear the local way slowly, tap a word, hear the line in your own voice | Saaras v4, Dictate, 105B, Prism, Bulbul v4 Flash, Mayura, voice cloning |
+| Marathi | Dadu | Ask how he is, and help a neighbour | 105B, Prism, Bulbul v4 Flash |
+| Kannada | Lakshmi, vegetables | Ask the price, bargain, then show a photo of a handwritten list | Saaras v4, 105B, Prism, Bulbul v4 Flash, Document AI |
+| Bengali | Imran, cloth | Ask for a red saree | Saaras v4, 105B, Prism, Bulbul v3 |
+
+It ends with the language passport, the wordbook, and the festival night on the rooftop.
+
+The player's lines were made with a Bulbul voice and fed into the microphone. Everything after that is the live game: Saaras really hears them, and every reply is a real Sarvam call.
 
 ## What you can do
 
@@ -28,7 +44,7 @@ Built for the Sarvam Year-End Hackathon, in the **Learn a New Skill** track.
 | Sarvam 105B (chat, strict JSON) | Plays the shopkeeper, and separately coaches your language | `src/lib/sarvam/llm.ts` |
 | Sarvam Prism (decisions) | Judges whether your words really attempted a mission | `src/lib/sarvam/prism.ts` |
 | Saaras Dictate | Shows your words while you're still speaking | `src/lib/sarvam/speech.ts` |
-| Bulbul v3 (text to speech) | Gives each person their own voice | `src/lib/sarvam/tts.ts` |
+| Bulbul v4 Flash and v3 (text to speech) | Gives each person a natural, local voice | `src/lib/sarvam/tts.ts` |
 | Mayura v1 (translation) | Translates a word when you tap it | `src/lib/sarvam/language.ts` |
 | Voice cloning | Says the corrected line in your own voice, only if you allow it | `src/lib/sarvam/clone.ts` |
 | Document AI | Reads your shopping list from a photo | `src/lib/sarvam/list.ts` |
